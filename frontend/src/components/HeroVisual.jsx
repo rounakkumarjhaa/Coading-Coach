@@ -26,7 +26,7 @@ export function HeroVisual() {
     <div
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
-      className="relative w-full max-w-[520px] mx-auto aspect-[5/4] flex items-center justify-center select-none"
+      className="relative w-full max-w-[540px] mx-auto py-10 px-4 flex items-center justify-center select-none"
       style={{ perspective: 1200 }}
     >
       {/* Ambient glows */}
@@ -121,7 +121,7 @@ export function HeroVisual() {
       <motion.div
         animate={{ y: [0, -7, 0] }}
         transition={{ duration: 4.4, repeat: Infinity, ease: "easeInOut" }}
-        className="hidden sm:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[var(--bg-elevated)] border border-indigo-500/30 shadow-xl absolute top-4 right-1"
+        className="hidden sm:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[var(--bg-elevated)] border border-indigo-500/30 shadow-xl absolute -top-2 right-0"
       >
         <div className="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
           <Sparkles className="w-3.5 h-3.5" />
@@ -136,7 +136,7 @@ export function HeroVisual() {
       <motion.div
         animate={{ y: [0, 7, 0] }}
         transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
-        className="hidden sm:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[var(--bg-elevated)] border border-amber-500/30 shadow-xl absolute bottom-5 left-0"
+        className="hidden sm:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[var(--bg-elevated)] border border-amber-500/30 shadow-xl absolute -bottom-2 left-0"
       >
         <div className="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
           <Flame className="w-3.5 h-3.5" />
