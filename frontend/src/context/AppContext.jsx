@@ -856,19 +856,25 @@ export function AppProvider({ children }) {
     theme,
     toggleTheme,
     analytics,
-    buildShareLinks: () => ({
-      portableUrl: buildPortableShareUrl({
-        name: shareMeta.displayName || currentUser?.name || "Developer",
-        bio: shareMeta.bio || "",
-        handles,
-        platformsData,
-        statsSummary: analytics.statsSummary
-      }),
-      supabaseUrl:
-        supabaseConfig.configured && shareMeta.shareSlug && currentUser?.provider !== "guest"
-          ? buildSupabaseShareUrl(shareMeta.shareSlug)
-          : ""
-    })
+    buildShareLinks: (overrides = {}) => {
+      const effectiveName = overrides.name ?? shareMeta.displayName ?? currentUser?.name ?? "Developer";
+      const effectiveBio = overrides.bio ?? shareMeta.bio ?? "";
+      const effectiveSlug = sanitizeSlug(overrides.slug ?? shareMeta.shareSlug ?? "");
+      const effectiveHandles = overrides.handles ?? handles;
+      return {
+        portableUrl: buildPortableShareUrl({
+          name: effectiveName,
+          bio: effectiveBio,
+          handles: effectiveHandles,
+          platformsData,
+          statsSummary: analytics.statsSummary
+        }),
+        supabaseUrl:
+          supabaseConfig.configured && effectiveSlug && currentUser?.provider !== "guest"
+            ? buildSupabaseShareUrl(effectiveSlug)
+            : ""
+      };
+    }
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

@@ -346,16 +346,25 @@ export function PublicProfilePage() {
               <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#2cbb5d]/14 blur-3xl" />
 
               <div className="relative flex items-start sm:items-center gap-4 min-w-0">
-                <img
-                  src={
-                    profileInfo.avatar ||
-                    `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(
-                      profileInfo.name || "CC"
-                    )}&backgroundColor=2cbb5d`
-                  }
-                  alt={profileInfo.name}
-                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-[#2cbb5d]/30 shrink-0 shadow-lg"
-                />
+                {profileInfo.avatar ? (
+                  <img
+                    src={profileInfo.avatar}
+                    alt={profileInfo.name}
+                    className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-[#2cbb5d]/30 shrink-0 shadow-lg"
+                  />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#2cbb5d] to-[#1a7f37] text-[#050a07] border border-[#39d353]/40 shrink-0 shadow-lg flex items-center justify-center text-2xl sm:text-3xl font-extrabold font-display"
+                  >
+                    {(profileInfo.name || "D")
+                      .split(/\s+/)
+                      .filter(Boolean)
+                      .slice(0, 2)
+                      .map((w) => w[0]?.toUpperCase())
+                      .join("") || "CC"}
+                  </div>
+                )}
                 <div className="min-w-0 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight truncate">

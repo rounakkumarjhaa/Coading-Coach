@@ -54,7 +54,7 @@ export function ShareModal() {
   }, [shareModalOpen, shareMeta, currentUser]);
 
   const { statsSummary } = analytics;
-  const links = buildShareLinks();
+  const links = buildShareLinks({ name: displayName, bio, slug, handles });
   const activeUrl = links.supabaseUrl || links.portableUrl;
 
   const handleParts = [
@@ -79,7 +79,7 @@ export function ShareModal() {
       return;
     }
 
-    const updatedLinks = buildShareLinks();
+    const updatedLinks = buildShareLinks({ name: displayName, bio, slug: cleanSlug, handles });
     const targetUrl = updatedLinks.supabaseUrl || updatedLinks.portableUrl;
 
     try {
@@ -115,7 +115,9 @@ export function ShareModal() {
       displayName
     });
     setShareModalOpen(false);
-    const target = activeUrl.includes("#/") ? activeUrl.slice(activeUrl.indexOf("#/")) : "#/share";
+    const targetUrl = buildShareLinks({ name: displayName, bio, slug: sanitizeSlug(slug), handles });
+    const chosen = targetUrl.supabaseUrl || targetUrl.portableUrl;
+    const target = chosen.includes("#/") ? chosen.slice(chosen.indexOf("#/")) : "#/share";
     window.location.hash = target;
   };
 

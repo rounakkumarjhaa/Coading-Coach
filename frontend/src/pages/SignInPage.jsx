@@ -327,7 +327,7 @@ export function SignInPage() {
             <button
               type="submit"
               disabled={authLoading}
-              className="pro-btn-primary w-full py-3 text-sm"
+              className="lc-btn-shimmer sd-tactile w-full py-3 rounded-full bg-gradient-to-r from-[#2cbb5d] to-[#26a641] hover:from-[#39d353] hover:to-[#2cbb5d] text-[#050a07] font-bold text-sm shadow-[0_8px_24px_-6px_rgba(44,187,93,0.55)] inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               {mode === "magic" && <Mail className="w-4 h-4" />}
               <span>
