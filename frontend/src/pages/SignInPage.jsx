@@ -51,7 +51,7 @@ export function SignInPage() {
       {/* Left Creative Visual Panel */}
       <aside className="hidden lg:flex lg:col-span-6 relative overflow-hidden bg-[#060911] text-white p-10 xl:p-14 flex-col justify-between">
         {/* Atmospheric glows */}
-        <div className="absolute -top-32 -left-20 w-[520px] h-[520px] rounded-full bg-emerald-500/20 blur-[130px] pointer-events-none" />
+        <div className="absolute -top-32 -left-20 w-[520px] h-[520px] rounded-full bg-[#2cbb5d]/22 blur-[130px] pointer-events-none" />
         <div className="absolute bottom-[-120px] right-[-80px] w-[520px] h-[520px] rounded-full bg-indigo-500/25 blur-[130px] pointer-events-none" />
         <div className="absolute inset-0 pro-grid-pattern opacity-60 pointer-events-none" />
 
@@ -64,14 +64,14 @@ export function SignInPage() {
         <motion.div
           animate={{ rotate: -360 }}
           transition={{ duration: 64, repeat: Infinity, ease: "linear" }}
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] rounded-full border border-dashed border-emerald-400/20 pointer-events-none"
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] rounded-full border border-dashed border-[#39d353]/25 pointer-events-none"
         />
 
         <div className="relative z-10 flex items-center justify-between">
           <button type="button" onClick={() => navigateTo("landing")} className="cursor-pointer">
             <BrandLogo size={32} />
           </button>
-          <span className="text-[11px] font-mono-num text-emerald-300 bg-emerald-500/15 border border-emerald-500/25 px-3 py-1 rounded-full">
+          <span className="text-[11px] font-mono-num text-[#39d353] bg-[#2cbb5d]/15 border border-[#2cbb5d]/30 px-3 py-1 rounded-full">
             ● Secure Workspace
           </span>
         </div>
@@ -79,7 +79,7 @@ export function SignInPage() {
         <div className="relative z-10 max-w-md space-y-6 my-auto py-8">
           <h1 className="text-4xl xl:text-5xl font-extrabold tracking-tight leading-[1.08]">
             One login.{" "}
-            <span className="bg-gradient-to-r from-emerald-300 via-sky-300 to-indigo-300 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#39d353] via-[#7ee787] to-[#2cbb5d] bg-clip-text text-transparent">
               Every platform.
             </span>
           </h1>
@@ -95,7 +95,7 @@ export function SignInPage() {
             ].map(({ icon: Icon, text }) => (
               <div key={text} className="flex items-center gap-3 text-xs sm:text-sm text-slate-200">
                 <div className="w-8 h-8 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center shrink-0">
-                  <Icon className="w-4 h-4 text-emerald-300" />
+                  <Icon className="w-4 h-4 text-[#39d353]" />
                 </div>
                 <span>{text}</span>
               </div>
@@ -182,7 +182,7 @@ export function SignInPage() {
                 authNotice.type === "error"
                   ? "bg-rose-500/10 border-rose-500/30 text-rose-500"
                   : authNotice.type === "success"
-                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-500"
+                  ? "bg-[#2cbb5d]/10 border-[#2cbb5d]/30 text-[#1a7f37] dark:text-[#39d353]"
                   : "bg-sky-500/10 border-sky-500/30 text-sky-500"
               }`}
             >
@@ -305,7 +305,7 @@ export function SignInPage() {
           <button
             type="button"
             onClick={() => enterAsGuest("overview")}
-            className="w-full py-2 text-xs font-semibold text-emerald-500 hover:underline inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            className="w-full py-2 text-xs font-semibold text-[#1a7f37] dark:text-[#39d353] hover:underline inline-flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Preview workspace without signing in →</span>

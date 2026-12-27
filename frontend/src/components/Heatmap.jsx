@@ -61,10 +61,10 @@ export function Heatmap({ activity = {}, compact = false }) {
     if (future) return "bg-transparent";
     if (!count) return "bg-slate-200/80 dark:bg-white/[0.06]";
     const ratio = count / maxCount;
-    if (ratio <= 0.25) return "bg-emerald-200 dark:bg-[#0e4429]";
-    if (ratio <= 0.5) return "bg-emerald-400 dark:bg-[#006d32]";
-    if (ratio <= 0.75) return "bg-emerald-500 dark:bg-[#26a641]";
-    return "bg-emerald-600 dark:bg-[#39d353] shadow-[0_0_8px_rgba(52,211,153,0.45)]";
+    if (ratio <= 0.25) return "bg-[#9be9a8] dark:bg-[#0e4429]";
+    if (ratio <= 0.5) return "bg-[#40c463] dark:bg-[#006d32]";
+    if (ratio <= 0.75) return "bg-[#2cbb5d] dark:bg-[#26a641]";
+    return "bg-[#1a7f37] dark:bg-[#39d353] shadow-[0_0_8px_rgba(44,187,93,0.5)]";
   };
 
   return (
@@ -72,8 +72,8 @@ export function Heatmap({ activity = {}, compact = false }) {
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-[var(--text-secondary)]">
         <span className="font-mono-num text-[11px] min-h-[22px] inline-flex items-center">
           {hovered ? (
-            <span className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#2cbb5d]/15 text-[#1a7f37] dark:text-[#39d353] font-medium">
+              <span className="w-2 h-2 rounded-full bg-[#2cbb5d]" />
               {hovered.label}: <strong>{hovered.count}</strong> submission{hovered.count === 1 ? "" : "s"}
             </span>
           ) : (
@@ -83,10 +83,10 @@ export function Heatmap({ activity = {}, compact = false }) {
         <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
           <span>Less</span>
           <span className="w-2.5 h-2.5 rounded-[3px] bg-slate-200/80 dark:bg-white/[0.06]" />
-          <span className="w-2.5 h-2.5 rounded-[3px] bg-emerald-200 dark:bg-[#0e4429]" />
-          <span className="w-2.5 h-2.5 rounded-[3px] bg-emerald-400 dark:bg-[#006d32]" />
-          <span className="w-2.5 h-2.5 rounded-[3px] bg-emerald-500 dark:bg-[#26a641]" />
-          <span className="w-2.5 h-2.5 rounded-[3px] bg-emerald-600 dark:bg-[#39d353]" />
+          <span className="w-2.5 h-2.5 rounded-[3px] bg-[#9be9a8] dark:bg-[#0e4429]" />
+          <span className="w-2.5 h-2.5 rounded-[3px] bg-[#40c463] dark:bg-[#006d32]" />
+          <span className="w-2.5 h-2.5 rounded-[3px] bg-[#2cbb5d] dark:bg-[#26a641]" />
+          <span className="w-2.5 h-2.5 rounded-[3px] bg-[#1a7f37] dark:bg-[#39d353]" />
           <span>More</span>
         </div>
       </div>

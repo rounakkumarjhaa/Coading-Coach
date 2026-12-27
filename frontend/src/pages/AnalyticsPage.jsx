@@ -118,15 +118,15 @@ export function AnalyticsPage() {
               <AreaChart data={monthlySeries} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="proMonthMint" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#34d399" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="#34d399" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#2cbb5d" stopOpacity={0.38} />
+                    <stop offset="100%" stopColor="#2cbb5d" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                 <XAxis dataKey="label" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
                 <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
                 <Tooltip contentStyle={tooltipStyle} />
-                <Area type="monotone" dataKey="submissions" stroke="#34d399" strokeWidth={2.5} fill="url(#proMonthMint)" />
+                <Area type="monotone" dataKey="submissions" stroke="#2cbb5d" strokeWidth={2.5} fill="url(#proMonthMint)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>

@@ -203,7 +203,7 @@ export function OverviewPage() {
         <div className="pro-card pro-card-hover p-5">
           <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
             <span>Consistency</span>
-            <span className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+            <span className="w-8 h-8 rounded-xl bg-[#2cbb5d]/15 text-[#1a7f37] dark:text-[#39d353] flex items-center justify-center">
               <Zap className="w-4 h-4" />
             </span>
           </div>
@@ -220,7 +220,7 @@ export function OverviewPage() {
           </div>
           <div className="w-full h-2 rounded-full bg-[var(--bg-subtle)] mt-2.5 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-500"
+              className="h-full rounded-full bg-gradient-to-r from-[#006d32] via-[#26a641] to-[#39d353] transition-all duration-500"
               style={{ width: `${goalPct}%` }}
             />
           </div>
@@ -249,8 +249,8 @@ export function OverviewPage() {
               <AreaChart data={weeklySeries} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
                 <defs>
                   <linearGradient id="proVelGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#6366f1" stopOpacity={0.38} />
-                    <stop offset="100%" stopColor="#6366f1" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#2cbb5d" stopOpacity={0.38} />
+                    <stop offset="100%" stopColor="#2cbb5d" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
@@ -269,7 +269,7 @@ export function OverviewPage() {
                     color: isDark ? "#f5f7fb" : "#0b0f19"
                   }}
                 />
-                <Area type="monotone" dataKey="submissions" stroke="#818cf8" strokeWidth={2.5} fill="url(#proVelGrad)" />
+                <Area type="monotone" dataKey="submissions" stroke="#2cbb5d" strokeWidth={2.5} fill="url(#proVelGrad)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -311,7 +311,7 @@ export function OverviewPage() {
                     <div className="text-[11px] text-[var(--text-muted)] truncate">{p.secondary}</div>
                   </div>
                 </div>
-                <span className={`text-xs font-mono-num font-semibold shrink-0 ${p.connected ? "text-emerald-500" : "text-[var(--text-muted)]"}`}>
+                <span className={`text-xs font-mono-num font-semibold shrink-0 ${p.connected ? "text-[#1a7f37] dark:text-[#39d353]" : "text-[var(--text-muted)]"}`}>
                   {p.primary}
                 </span>
               </button>
@@ -448,7 +448,7 @@ export function OverviewPage() {
                     <span
                       className={`text-[11px] font-mono-num px-2.5 py-0.5 rounded-full font-medium shrink-0 ${
                         sub.verdict === "Accepted" || sub.verdict === "Solved"
-                          ? "bg-emerald-500/15 text-emerald-500"
+                          ? "bg-[#2cbb5d]/15 text-[#1a7f37] dark:text-[#39d353]"
                           : "bg-[var(--bg-subtle)] text-[var(--text-muted)]"
                       }`}
                     >

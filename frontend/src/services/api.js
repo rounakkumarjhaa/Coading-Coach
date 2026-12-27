@@ -74,7 +74,7 @@ export const PLATFORM_META = {
     endpoint: "/api/gfg",
     profileUrl: (h) => `https://www.geeksforgeeks.org/user/${encodeURIComponent(h)}/`,
     placeholder: "Handle or geeksforgeeks.org/user/...",
-    color: "#34d399"
+    color: "#2cbb5d"
   },
   github: {
     key: "github",

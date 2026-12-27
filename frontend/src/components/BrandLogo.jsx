@@ -4,7 +4,7 @@ export function BrandLogo({ size = 30, showText = true, subtitle = null }) {
   return (
     <div className="inline-flex items-center gap-2.5 select-none">
       <div
-        className="relative rounded-xl bg-gradient-to-br from-indigo-500 via-sky-500 to-emerald-400 p-[1.5px] shadow-[0_6px_20px_-4px_rgba(99,102,241,0.55)]"
+        className="relative rounded-xl bg-gradient-to-br from-[#2cbb5d] via-[#39d353] to-[#6366f1] p-[1.5px] shadow-[0_6px_20px_-4px_rgba(44,187,93,0.45)]"
         style={{ width: size, height: size }}
       >
         <div className="w-full h-full rounded-[10px] bg-[#0b0e17] flex items-center justify-center">
@@ -30,8 +30,8 @@ export function BrandLogo({ size = 30, showText = true, subtitle = null }) {
             />
             <defs>
               <linearGradient id="ccMarkGrad" x1="10" y1="5" x2="14" y2="19" gradientUnits="userSpaceOnUse">
-                <stop stopColor="#818CF8" />
-                <stop offset="1" stopColor="#34D399" />
+                <stop stopColor="#39D353" />
+                <stop offset="1" stopColor="#2CBB5D" />
               </linearGradient>
             </defs>
           </svg>
