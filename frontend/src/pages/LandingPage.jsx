@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import {
   ArrowRight,
   Sparkles,
@@ -17,7 +17,6 @@ import {
   Terminal,
   Lock,
   GitBranch,
-  ChevronRight,
   Activity
 } from "lucide-react";
 import {
@@ -113,6 +112,8 @@ export function LandingPage() {
   const [quickPlatform, setQuickPlatform] = useState("leetcode");
   const [quickHandle, setQuickHandle] = useState("");
   const [activeStep, setActiveStep] = useState(0);
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 32, restDelta: 0.001 });
 
   const openAuth = () => {
     if (currentUser && currentUser.provider !== "guest") {
@@ -138,6 +139,11 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] relative overflow-x-clip">
+      {/* Scroll progress bar */}
+      <motion.div
+        style={{ scaleX }}
+        className="fixed top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400 origin-left z-50 pointer-events-none"
+      />
       {/* Ambient Aurora Mesh */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
         <div className="animate-pro-float absolute -top-48 left-1/2 -translate-x-1/2 w-[1050px] h-[540px] rounded-full bg-indigo-500/20 dark:bg-indigo-600/[0.18] blur-[140px]" />
