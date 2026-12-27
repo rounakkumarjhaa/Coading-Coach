@@ -32,6 +32,8 @@ export function OverviewPage() {
     loadSampleProfile,
     isSyncing,
     upcomingContests,
+    loadContests,
+    contestsLoading,
     dailyGoal,
     currentUser,
     theme,
@@ -467,9 +469,19 @@ export function OverviewPage() {
               <span className="text-[11px] font-mono-num text-[var(--text-muted)]">Live Schedule</span>
             </div>
             {!upcomingContests.length ? (
-              <p className="text-xs text-[var(--text-muted)]">
-                Start the Express backend (`npm run start`) to load live upcoming contests.
-              </p>
+              <div className="flex flex-col items-start gap-2.5">
+                <p className="text-xs text-[var(--text-muted)]">
+                  Live contests require the Express backend (<code className="font-mono-num">npm run start</code>).
+                </p>
+                <button
+                  type="button"
+                  disabled={contestsLoading}
+                  onClick={loadContests}
+                  className="pro-btn-secondary px-3.5 py-1.5 text-[11px]"
+                >
+                  {contestsLoading ? "Checking..." : "Retry Schedule"}
+                </button>
+              </div>
             ) : (
               <div className="grid sm:grid-cols-2 gap-3">
                 {upcomingContests.slice(0, 4).map((c) => {

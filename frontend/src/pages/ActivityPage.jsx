@@ -5,7 +5,7 @@ import { Heatmap } from "../components/Heatmap.jsx";
 import { PlatformIcon } from "../components/PlatformIcon.jsx";
 
 export function ActivityPage() {
-  const { analytics, upcomingContests, contestsLoading, dailyGoal, setDailyGoal } = useApp();
+  const { analytics, upcomingContests, contestsLoading, loadContests, dailyGoal, setDailyGoal } = useApp();
   const { mergedActivity, statsSummary, recentSubmissions } = analytics;
   const [subFilter, setSubFilter] = useState("all");
 
@@ -145,8 +145,17 @@ export function ActivityPage() {
           {contestsLoading ? (
             <div className="py-10 text-center text-xs text-[var(--text-muted)]">Fetching live contests...</div>
           ) : !upcomingContests.length ? (
-            <div className="py-10 text-center text-xs text-[var(--text-muted)]">
-              Start the Express backend (`npm run start`) to fetch upcoming contests.
+            <div className="py-10 text-center space-y-3">
+              <p className="text-xs text-[var(--text-muted)]">
+                Start the Express backend (<code className="font-mono-num">npm run start</code>) to fetch upcoming contests.
+              </p>
+              <button
+                type="button"
+                onClick={loadContests}
+                className="pro-btn-secondary px-4 py-1.5 text-xs"
+              >
+                Retry Fetch
+              </button>
             </div>
           ) : (
             <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
