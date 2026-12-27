@@ -238,7 +238,7 @@ export function LandingPage() {
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.12 }}
+            transition={{ duration: 0.25 }}
             className="mt-6 text-base sm:text-lg lg:text-xl text-[var(--text-secondary)] max-w-2xl mx-auto leading-relaxed"
           >
             Unify LeetCode, Codeforces, CodeChef, GeeksforGeeks, and GitHub inside one blistering workspace. Track real velocity, diagnose weak DSA topics, and own your user database on Supabase.
@@ -247,9 +247,9 @@ export function LandingPage() {
           {/* Interactive Quick-Connect Bar right in the Hero */}
           <motion.form
             onSubmit={handleQuickStart}
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 1, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.18 }}
+            transition={{ duration: 0.28 }}
             className="mt-9 max-w-2xl mx-auto p-2 rounded-2xl sm:rounded-full bg-[var(--bg-elevated)] border border-[var(--border-strong)] shadow-[0_20px_50px_-15px_rgba(99,102,241,0.22)] flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
           >
             <div className="flex items-center gap-2 pl-3 pr-2 py-1.5 sm:border-r border-[var(--border-hairline)] shrink-0">
@@ -271,7 +271,7 @@ export function LandingPage() {
               type="text"
               value={quickHandle}
               onChange={(e) => setQuickHandle(e.target.value)}
-              placeholder="Enter your username (e.g. neal_wu, tourist, torvalds)..."
+              placeholder="Enter handle (e.g. neal_wu, tourist, torvalds)"
               className="flex-1 bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none"
             />
             <button type="submit" className="pro-btn-primary px-6 py-2.5 text-sm shrink-0">
@@ -306,9 +306,9 @@ export function LandingPage() {
           {/* Interactive Flagship Product Showcase Window */}
           <motion.div
             id="preview"
-            initial={{ opacity: 0, y: 32 }}
+            initial={{ opacity: 1, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="mt-16 relative"
           >
             {/* Soft outer rim glow */}
@@ -392,10 +392,10 @@ export function LandingPage() {
                     {previewTab === "overview" && (
                       <motion.div
                         key="overview"
-                        initial={{ opacity: 0, y: 6 }}
+                        initial={{ opacity: 0, y: 4 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.2 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.14 }}
                         className="space-y-5"
                       >
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -434,7 +434,15 @@ export function LandingPage() {
                                     <stop offset="100%" stopColor="#34d399" stopOpacity={0} />
                                   </linearGradient>
                                 </defs>
-                                <XAxis dataKey="day" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
+                                <XAxis
+                                  dataKey="day"
+                                  stroke="#64748b"
+                                  fontSize={11}
+                                  tickLine={false}
+                                  axisLine={false}
+                                  interval={0}
+                                  padding={{ left: 12, right: 12 }}
+                                />
                                 <Tooltip
                                   contentStyle={{
                                     backgroundColor: "#0d1018",
@@ -778,6 +786,8 @@ create table public.platform_snapshots (
                 <button
                   key={s.num}
                   type="button"
+                  aria-label={`Step ${s.num}: ${s.title}`}
+                  aria-pressed={selected}
                   onClick={() => setActiveStep(idx)}
                   className={`w-full text-left p-5 rounded-2xl border transition-all ${
                     selected
