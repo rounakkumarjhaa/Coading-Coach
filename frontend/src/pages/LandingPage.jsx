@@ -31,6 +31,7 @@ import {
 import { useApp } from "../context/AppContext.jsx";
 import { BrandLogo } from "../components/BrandLogo.jsx";
 import { PlatformIcon } from "../components/PlatformIcon.jsx";
+import { FaqSection } from "../components/FaqSection.jsx";
 
 const HERO_VELOCITY = [
   { day: "Mon", solved: 4, commits: 6 },
@@ -817,6 +818,9 @@ create table public.platform_snapshots (
           </div>
         </div>
       </section>
+
+      {/* FAQ Section */}
+      <FaqSection />
 
       {/* Final High-Impact CTA */}
       <section className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pb-24">
