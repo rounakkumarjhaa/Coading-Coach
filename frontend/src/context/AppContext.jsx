@@ -1,6 +1,18 @@
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
-import { createClient } from "@supabase/supabase-js";
 import { cleanHandle, fetchPlatformProfile, fetchUpcomingContests } from "../services/api.js";
+import {
+  clearSupabaseConfig,
+  getSupabaseClient,
+  getSupabaseConfig,
+  saveSupabaseConfig
+} from "../services/supabase.js";
+import {
+  ensureUserProfile,
+  loadUserWorkspace,
+  savePlatformSnapshot,
+  saveUserDailyGoal,
+  saveUserHandles
+} from "../services/database.js";
 import {
   mergeActivityMaps,
   computeActivityStats,
@@ -11,10 +23,6 @@ import {
   buildSkillDistribution,
   generateCoachAnalysis
 } from "../utils/analytics.js";
-
-const DEFAULT_SB_URL = "https://znynzlweuwtehigifoqy.supabase.co";
-const DEFAULT_SB_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpueW56bHdldXd0ZWhpZ2lmb3F5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA1OTkwOTEsImV4cCI6MjEwNjE3NTA5MX0.jkFOCo0Hp1t_SCJyfkGIARFfFGkZbUf4x3cPWzwaLuI";
 
 const HANDLES_STORAGE_KEY = "codetrack_saved_handles";
 const GUEST_STORAGE_KEY = "codetrack_guest_user";
@@ -30,6 +38,22 @@ const INITIAL_HANDLES = {
 };
 
 const AppContext = createContext(null);
+
+function mapSupabaseUser(u) {
+  const email = u.email || "";
+  const provider = u.app_metadata?.provider || "email";
+  return {
+    id: u.id,
+    name: u.user_metadata?.full_name || email.split("@")[0] || "Developer",
+    email,
+    avatar:
+      u.user_metadata?.avatar_url ||
+      `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(
+        u.user_metadata?.full_name || email || "CC"
+      )}&backgroundColor=0071e3`,
+    provider
+  };
+}
 
 export function AppProvider({ children }) {
   const [route, setRoute] = useState(() => {
@@ -50,6 +74,16 @@ export function AppProvider({ children }) {
       return null;
     }
   });
+
+  const [supabaseVersion, setSupabaseVersion] = useState(0);
+  const supabaseConfig = useMemo(
+    () => getSupabaseConfig(),
+    [supabaseVersion] // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const supabase = useMemo(
+    () => getSupabaseClient(),
+    [supabaseVersion] // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
   const [authNotice, setAuthNotice] = useState(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -91,20 +125,10 @@ export function AppProvider({ children }) {
   const [syncBanner, setSyncBanner] = useState(null);
   const [upcomingContests, setUpcomingContests] = useState([]);
   const [contestsLoading, setContestsLoading] = useState(false);
-  const [dailyGoal, setDailyGoal] = useState(() => {
+  const [dailyGoal, setDailyGoalState] = useState(() => {
     const val = Number(localStorage.getItem(GOAL_STORAGE_KEY));
     return [1, 2, 3, 5].includes(val) ? val : 2;
   });
-
-  const supabase = useMemo(() => {
-    try {
-      const url = localStorage.getItem("codetrack_sb_url") || DEFAULT_SB_URL;
-      const key = localStorage.getItem("codetrack_sb_key") || DEFAULT_SB_KEY;
-      return createClient(url, key);
-    } catch {
-      return null;
-    }
-  }, []);
 
   // Initialize sync timestamps from cached data on mount
   useEffect(() => {
@@ -121,9 +145,9 @@ export function AppProvider({ children }) {
       }
       return next;
     });
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Persist handles & cache
+  // Persist handles & cache locally
   useEffect(() => {
     localStorage.setItem(HANDLES_STORAGE_KEY, JSON.stringify(handles));
   }, [handles]);
@@ -138,7 +162,27 @@ export function AppProvider({ children }) {
     localStorage.setItem(GOAL_STORAGE_KEY, String(dailyGoal));
   }, [dailyGoal]);
 
-  // Supabase OAuth + Session Listener (preserves exact existing authentication flow)
+  // Hydrate profile + handles from Supabase when user signs in
+  const hydrateFromDatabase = useCallback(async (mappedUser) => {
+    if (!mappedUser?.id) return;
+    await ensureUserProfile(mappedUser);
+    const workspace = await loadUserWorkspace(mappedUser.id);
+    if (!workspace) return;
+    if (workspace.dailyGoal && [1, 2, 3, 5].includes(workspace.dailyGoal)) {
+      setDailyGoalState(workspace.dailyGoal);
+    }
+    if (workspace.handles) {
+      const hasRemote = Object.values(workspace.handles).some(Boolean);
+      if (hasRemote) {
+        setHandles((prev) => ({
+          ...prev,
+          ...workspace.handles
+        }));
+      }
+    }
+  }, []);
+
+  // Dedicated Coding Coach Supabase Auth Listener (only active when configured)
   useEffect(() => {
     if (!supabase) return;
 
@@ -155,7 +199,7 @@ export function AppProvider({ children }) {
       window.history.replaceState({}, document.title, window.location.origin + window.location.pathname + "#/");
       setAuthNotice({
         type: "error",
-        message: `Google Sign-In Notice: ${decodeURIComponent(errorMsg).replace(/\+/g, " ")}`
+        message: `Sign-In Notice: ${decodeURIComponent(errorMsg).replace(/\+/g, " ")}`
       });
       setAuthModalOpen(true);
       return;
@@ -164,13 +208,6 @@ export function AppProvider({ children }) {
     const code = urlParams.get("code");
     const hasToken = hashParams.has("access_token");
 
-    const mapSessionUser = (u) => ({
-      name: u.user_metadata?.full_name || u.email?.split("@")[0] || "Developer",
-      email: u.email,
-      avatar: u.user_metadata?.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(u.email || "coder")}`,
-      provider: "google"
-    });
-
     const cleanUrlToDashboard = () => {
       const cleanUrl = window.location.origin + window.location.pathname + "#/dashboard";
       window.history.replaceState({}, document.title, cleanUrl);
@@ -178,15 +215,18 @@ export function AppProvider({ children }) {
 
     (async () => {
       if (code) {
-        setAuthNotice({ type: "info", message: "Completing Google Sign-In..." });
+        setAuthNotice({ type: "info", message: "Completing secure sign-in..." });
         try {
           const { data, error } = await supabase.auth.exchangeCodeForSession(code);
           if (!error && data?.session?.user) {
-            setCurrentUser(mapSessionUser(data.session.user));
+            const mapped = mapSupabaseUser(data.session.user);
+            setCurrentUser(mapped);
+            localStorage.removeItem(GUEST_STORAGE_KEY);
             setAuthNotice(null);
             setAuthModalOpen(false);
             cleanUrlToDashboard();
             setRoute("dashboard");
+            hydrateFromDatabase(mapped);
             return;
           }
         } catch {}
@@ -197,24 +237,30 @@ export function AppProvider({ children }) {
           data: { session }
         } = await supabase.auth.getSession();
         if (session?.user) {
-          setCurrentUser(mapSessionUser(session.user));
+          const mapped = mapSupabaseUser(session.user);
+          setCurrentUser(mapped);
+          localStorage.removeItem(GUEST_STORAGE_KEY);
           setAuthNotice(null);
           if (window.location.hash === "#/dashboard" || code || hasToken) {
             cleanUrlToDashboard();
             setRoute("dashboard");
           }
+          hydrateFromDatabase(mapped);
         }
       } catch {}
     })();
 
     const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
       if (session?.user) {
-        setCurrentUser(mapSessionUser(session.user));
+        const mapped = mapSupabaseUser(session.user);
+        setCurrentUser(mapped);
+        localStorage.removeItem(GUEST_STORAGE_KEY);
         setAuthNotice(null);
         setAuthModalOpen(false);
-        if (window.location.hash === "#/dashboard" || event === "SIGNED_IN") {
+        if (event === "SIGNED_IN") {
           cleanUrlToDashboard();
           setRoute("dashboard");
+          hydrateFromDatabase(mapped);
         }
       } else if (event === "SIGNED_OUT") {
         setCurrentUser(null);
@@ -226,7 +272,7 @@ export function AppProvider({ children }) {
     return () => {
       subscription?.subscription?.unsubscribe();
     };
-  }, [supabase]);
+  }, [supabase, hydrateFromDatabase]);
 
   // Sync hash routing
   useEffect(() => {
@@ -253,6 +299,131 @@ export function AppProvider({ children }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
+  const reconfigureSupabase = useCallback((url, anonKey) => {
+    saveSupabaseConfig(url, anonKey);
+    setSupabaseVersion((v) => v + 1);
+    setAuthNotice(null);
+  }, []);
+
+  const resetSupabaseConfig = useCallback(() => {
+    clearSupabaseConfig();
+    setSupabaseVersion((v) => v + 1);
+  }, []);
+
+  const setDailyGoal = useCallback(
+    (nextGoal) => {
+      setDailyGoalState(nextGoal);
+      if (currentUser?.id && currentUser?.provider !== "guest") {
+        saveUserDailyGoal(currentUser.id, nextGoal);
+      }
+    },
+    [currentUser]
+  );
+
+  const requireSupabase = () => {
+    if (!supabase) {
+      setAuthNotice({
+        type: "info",
+        message:
+          "Connect your own Coding Coach Supabase project in Settings (or .env) first so users stay inside Coding Coach and save to your database."
+      });
+      return false;
+    }
+    return true;
+  };
+
+  const signInWithEmail = useCallback(
+    async (email, password) => {
+      setAuthNotice(null);
+      if (!requireSupabase()) return { ok: false };
+      setAuthLoading(true);
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        if (data?.user) {
+          const mapped = mapSupabaseUser(data.user);
+          setCurrentUser(mapped);
+          setAuthModalOpen(false);
+          navigateTo("dashboard", "overview");
+          hydrateFromDatabase(mapped);
+        }
+        return { ok: true };
+      } catch (err) {
+        setAuthNotice({ type: "error", message: err.message || "Unable to sign in." });
+        return { ok: false, error: err.message };
+      } finally {
+        setAuthLoading(false);
+      }
+    },
+    [supabase, navigateTo, hydrateFromDatabase] // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
+  const signUpWithEmail = useCallback(
+    async (email, password, fullName) => {
+      setAuthNotice(null);
+      if (!requireSupabase()) return { ok: false };
+      setAuthLoading(true);
+      try {
+        const redirectTo = window.location.origin + window.location.pathname;
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: redirectTo,
+            data: { full_name: fullName || email.split("@")[0] }
+          }
+        });
+        if (error) throw error;
+        if (data?.session?.user) {
+          const mapped = mapSupabaseUser(data.session.user);
+          setCurrentUser(mapped);
+          setAuthModalOpen(false);
+          navigateTo("dashboard", "overview");
+          hydrateFromDatabase(mapped);
+          return { ok: true };
+        }
+        setAuthNotice({
+          type: "success",
+          message: "Account created! Check your inbox to confirm your email, then sign in."
+        });
+        return { ok: true, needsConfirmation: true };
+      } catch (err) {
+        setAuthNotice({ type: "error", message: err.message || "Unable to create account." });
+        return { ok: false, error: err.message };
+      } finally {
+        setAuthLoading(false);
+      }
+    },
+    [supabase, navigateTo, hydrateFromDatabase] // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
+  const signInWithMagicLink = useCallback(
+    async (email) => {
+      setAuthNotice(null);
+      if (!requireSupabase()) return { ok: false };
+      setAuthLoading(true);
+      try {
+        const redirectTo = window.location.origin + window.location.pathname;
+        const { error } = await supabase.auth.signInWithOtp({
+          email,
+          options: { emailRedirectTo: redirectTo }
+        });
+        if (error) throw error;
+        setAuthNotice({
+          type: "success",
+          message: `Magic sign-in link sent to ${email}. Open it to stay right inside Coding Coach.`
+        });
+        return { ok: true };
+      } catch (err) {
+        setAuthNotice({ type: "error", message: err.message || "Could not send magic link." });
+        return { ok: false };
+      } finally {
+        setAuthLoading(false);
+      }
+    },
+    [supabase] // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
   const signInWithGoogle = useCallback(async () => {
     setAuthNotice(null);
     if (window.location.protocol === "file:") {
@@ -262,10 +433,7 @@ export function AppProvider({ children }) {
       });
       return;
     }
-    if (!supabase) {
-      setAuthNotice({ type: "error", message: "Supabase client could not be initialized." });
-      return;
-    }
+    if (!requireSupabase()) return;
     setAuthLoading(true);
     try {
       const redirectTo = window.location.origin + window.location.pathname;
@@ -282,15 +450,15 @@ export function AppProvider({ children }) {
       setAuthLoading(false);
       setAuthNotice({ type: "error", message: err.message || "Google Sign-In failed" });
     }
-  }, [supabase]);
+  }, [supabase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const enterAsGuest = useCallback(
     (tab = "overview") => {
       if (!currentUser) {
         const guest = {
           name: "Developer",
-          email: "Workspace Guest",
-          avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=codingcoach",
+          email: "Local Guest Session",
+          avatar: "https://api.dicebear.com/7.x/initials/svg?seed=CC&backgroundColor=0071e3",
           provider: "guest"
         };
         setCurrentUser(guest);
@@ -311,10 +479,19 @@ export function AppProvider({ children }) {
     navigateTo("landing");
   }, [supabase, navigateTo]);
 
-  const updateHandle = useCallback((platformKey, rawValue) => {
-    const cleaned = cleanHandle(rawValue);
-    setHandles((prev) => ({ ...prev, [platformKey]: cleaned }));
-  }, []);
+  const updateHandle = useCallback(
+    (platformKey, rawValue) => {
+      const cleaned = cleanHandle(rawValue);
+      setHandles((prev) => {
+        const next = { ...prev, [platformKey]: cleaned };
+        if (currentUser?.id && currentUser?.provider !== "guest") {
+          saveUserHandles(currentUser.id, next);
+        }
+        return next;
+      });
+    },
+    [currentUser]
+  );
 
   const syncSinglePlatform = useCallback(
     async (platformKey, overrideHandle) => {
@@ -344,6 +521,9 @@ export function AppProvider({ children }) {
             syncedAt: data.lastUpdated || new Date().toISOString()
           }
         }));
+        if (currentUser?.id && currentUser?.provider !== "guest") {
+          savePlatformSnapshot(currentUser.id, platformKey, targetHandle, data);
+        }
         return { ok: true, data };
       } catch (err) {
         setPlatformStatus((prev) => ({
@@ -357,7 +537,7 @@ export function AppProvider({ children }) {
         return { ok: false, error: err.message };
       }
     },
-    [handles]
+    [handles, currentUser]
   );
 
   const syncAllPlatforms = useCallback(
@@ -429,7 +609,6 @@ export function AppProvider({ children }) {
     localStorage.removeItem(CACHE_STORAGE_KEY);
   }, []);
 
-  // Load upcoming contests once
   const loadContests = useCallback(async () => {
     setContestsLoading(true);
     try {
@@ -446,7 +625,6 @@ export function AppProvider({ children }) {
     loadContests();
   }, [loadContests]);
 
-  // Derived analytics from real fetched data
   const analytics = useMemo(() => {
     const { leetcode, codeforces, codechef, gfg, github } = platformsData;
     const totalSolved =
@@ -517,7 +695,6 @@ export function AppProvider({ children }) {
     };
   }, [platformsData]);
 
-  // Global keyboard shortcuts (Cmd/Ctrl+K Command Palette, 1-7 tabs on dashboard)
   useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -560,6 +737,7 @@ export function AppProvider({ children }) {
     setActiveTab,
     currentUser,
     authNotice,
+    setAuthNotice,
     authModalOpen,
     setAuthModalOpen,
     shareModalOpen,
@@ -567,6 +745,12 @@ export function AppProvider({ children }) {
     commandPaletteOpen,
     setCommandPaletteOpen,
     authLoading,
+    supabaseConfig,
+    reconfigureSupabase,
+    resetSupabaseConfig,
+    signInWithEmail,
+    signUpWithEmail,
+    signInWithMagicLink,
     signInWithGoogle,
     enterAsGuest,
     signOut,

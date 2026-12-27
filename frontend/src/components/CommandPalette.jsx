@@ -22,7 +22,6 @@ export function CommandPalette() {
     commandPaletteOpen,
     setCommandPaletteOpen,
     navigateTo,
-    setActiveTab,
     syncAllPlatforms,
     loadSampleProfile,
     setShareModalOpen,
@@ -40,13 +39,13 @@ export function CommandPalette() {
       { id: "nav-activity", group: "Workspace", label: "Go to Coding Activity", shortcut: "4", icon: Activity, action: () => navigateTo("dashboard", "activity") },
       { id: "nav-coach", group: "Workspace", label: "Open AI Coach", shortcut: "5", icon: Sparkles, action: () => navigateTo("dashboard", "coach") },
       { id: "nav-leaderboard", group: "Workspace", label: "Open Leaderboard", shortcut: "6", icon: Trophy, action: () => navigateTo("dashboard", "leaderboard") },
-      { id: "nav-settings", group: "Workspace", label: "Open Settings", shortcut: "7", icon: Settings, action: () => navigateTo("dashboard", "settings") },
+      { id: "nav-settings", group: "Workspace", label: "Open Settings & Supabase", shortcut: "7", icon: Settings, action: () => navigateTo("dashboard", "settings") },
       { id: "act-sync", group: "Actions", label: "Sync All Connected Platforms", shortcut: "S", icon: RefreshCw, action: () => { if (route !== "dashboard") navigateTo("dashboard", "overview"); syncAllPlatforms(); } },
       { id: "act-sample", group: "Actions", label: "Load Sample Developer Handles", shortcut: "", icon: Zap, action: () => { navigateTo("dashboard", "overview"); loadSampleProfile(); } },
       { id: "act-share", group: "Actions", label: "Share Developer Card", shortcut: "", icon: Share2, action: () => { navigateTo("dashboard", "overview"); setShareModalOpen(true); } },
-      { id: "act-home", group: "Navigation", label: "Back to Landing Page", shortcut: "", icon: Home, action: () => navigateTo("landing") }
+      { id: "act-home", group: "Navigation", label: "Back to Home", shortcut: "", icon: Home, action: () => navigateTo("landing") }
     ],
-    [navigateTo, route, syncAllPlatforms, loadSampleProfile, setShareModalOpen, setActiveTab]
+    [navigateTo, route, syncAllPlatforms, loadSampleProfile, setShareModalOpen]
   );
 
   const filtered = useMemo(() => {
@@ -89,33 +88,33 @@ export function CommandPalette() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.14 }}
-          className="fixed inset-0 z-50 flex items-start justify-center pt-[14vh] px-4 bg-black/70 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-start justify-center pt-[14vh] px-4 bg-black/30 backdrop-blur-md"
           onClick={() => setCommandPaletteOpen(false)}
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.97, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: -8 }}
-            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl rounded-xl border border-white/12 bg-[#0e1015]/95 backdrop-blur-xl shadow-[0_24px_80px_rgba(0,0,0,0.85),0_0_0_1px_rgba(139,92,246,0.12)] overflow-hidden"
+            className="w-full max-w-xl rounded-[24px] border border-black/[0.08] bg-white/95 backdrop-blur-xl shadow-[0_30px_90px_rgba(0,0,0,0.2)] overflow-hidden"
           >
-            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/[0.08]">
-              <Search className="w-4 h-4 text-zinc-400 shrink-0" />
+            <div className="flex items-center gap-3 px-5 py-4 border-b border-black/[0.06]">
+              <Search className="w-4 h-4 text-[#86868b] shrink-0" />
               <input
                 autoFocus
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Type a command or jump to workspace view..."
-                className="w-full bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none"
+                placeholder="Search Coding Coach..."
+                className="w-full bg-transparent text-sm text-[#1d1d1f] placeholder-[#86868b] focus:outline-none"
               />
               <span className="rc-kbd">ESC</span>
             </div>
 
             <div className="max-h-[340px] overflow-y-auto p-2">
               {filtered.length === 0 ? (
-                <div className="py-10 text-center text-xs text-zinc-500">No matching commands found.</div>
+                <div className="py-10 text-center text-xs text-[#86868b]">No matching commands found.</div>
               ) : (
                 filtered.map((item, idx) => {
                   const Icon = item.icon;
@@ -129,18 +128,18 @@ export function CommandPalette() {
                         item.action();
                         setCommandPaletteOpen(false);
                       }}
-                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-left text-sm transition-colors ${
-                        active ? "bg-white/[0.08] text-white" : "text-zinc-400 hover:text-zinc-200"
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-sm transition-colors ${
+                        active ? "bg-[#f5f5f7] text-[#1d1d1f] font-medium" : "text-[#6e6e73]"
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <Icon className={`w-4 h-4 ${active ? "text-violet-400" : "text-zinc-500"}`} />
+                        <Icon className={`w-4 h-4 ${active ? "text-[#0071e3]" : "text-[#86868b]"}`} />
                         <span>{item.label}</span>
-                        <span className="text-[11px] text-zinc-600">{item.group}</span>
+                        <span className="text-[11px] text-[#86868b]">{item.group}</span>
                       </div>
                       <div className="flex items-center gap-2">
                         {item.shortcut && <span className="rc-kbd">{item.shortcut}</span>}
-                        {active && <ArrowRight className="w-3.5 h-3.5 text-zinc-400" />}
+                        {active && <ArrowRight className="w-3.5 h-3.5 text-[#0071e3]" />}
                       </div>
                     </button>
                   );
@@ -148,7 +147,7 @@ export function CommandPalette() {
               )}
             </div>
 
-            <div className="flex items-center justify-between px-4 py-2 border-t border-white/[0.06] bg-white/[0.015] text-[11px] text-zinc-500">
+            <div className="flex items-center justify-between px-5 py-2.5 border-t border-black/[0.06] bg-[#fbfbfd] text-[11px] text-[#86868b]">
               <span>Navigate with ↑ ↓ and Enter</span>
               <span className="flex items-center gap-1.5">
                 <span className="rc-kbd">⌘</span>

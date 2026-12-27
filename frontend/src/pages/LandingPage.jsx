@@ -1,128 +1,176 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  ArrowRight,
+  Plus,
+  ChevronLeft,
+  ChevronRight,
   Command,
   Sparkles,
   Activity,
   BarChart3,
-  Layers,
-  Terminal,
-  CheckCircle2,
-  Calendar,
-  TrendingUp,
-  Target,
   ShieldCheck,
-  ChevronRight,
-  Trophy
+  Calendar,
+  ArrowRight,
+  Trophy,
+  Database,
+  CheckCircle2,
+  Flame
 } from "lucide-react";
 import { useApp } from "../context/AppContext.jsx";
-import { BrandLogo, HeroLogoCore } from "../components/BrandLogo.jsx";
+import { BrandLogo } from "../components/BrandLogo.jsx";
 import { PlatformIcon } from "../components/PlatformIcon.jsx";
-import { OpeningSequence } from "../components/OpeningSequence.jsx";
 
-const FLOATING_PLATFORMS = [
-  { key: "leetcode", name: "LeetCode", delay: 0 },
-  { key: "codeforces", name: "Codeforces", delay: 0.15 },
-  { key: "codechef", name: "CodeChef", delay: 0.3 },
-  { key: "gfg", name: "GeeksforGeeks", delay: 0.45 },
-  { key: "github", name: "GitHub", delay: 0.6 }
+const CATEGORY_STRIP = [
+  { key: "leetcode", label: "LeetCode", tab: "platforms" },
+  { key: "codeforces", label: "Codeforces", tab: "platforms" },
+  { key: "codechef", label: "CodeChef", tab: "platforms" },
+  { key: "gfg", label: "GeeksforGeeks", tab: "platforms" },
+  { key: "github", label: "GitHub", tab: "platforms" },
+  { key: "coach", label: "AI Coach", icon: Sparkles, color: "bg-[#f3e8ff] text-[#6d28d9]", tab: "coach" },
+  { key: "analytics", label: "Analytics", icon: BarChart3, color: "bg-[#e0f2fe] text-[#0369a1]", tab: "analytics" },
+  { key: "activity", label: "Contests", icon: Calendar, color: "bg-[#fef3c7] text-[#b45309]", tab: "activity" }
 ];
 
-const PREVIEW_HEATMAP = [
+const LATEST_CARDS = [
+  {
+    eyebrow: "NEW WORKSPACE",
+    title: "Your coding journey. Reimagined.",
+    desc: "One Apple-clean dashboard for LeetCode, Codeforces, CodeChef, GFG & GitHub.",
+    bg: "bg-[#1d1d1f] text-white",
+    eyebrowColor: "text-white/60",
+    descColor: "text-white/75",
+    accent: "bg-white/10 text-white",
+    tag: "Live API Sync",
+    tab: "overview"
+  },
+  {
+    eyebrow: "AI CODING COACH",
+    title: "Spot every weak topic instantly.",
+    desc: "Diagnostics grounded strictly in your real submission history & contest tags.",
+    bg: "bg-gradient-to-br from-[#2b1055] via-[#4a0057] to-[#7b1fa2] text-white",
+    eyebrowColor: "text-purple-200/80",
+    descColor: "text-purple-100/80",
+    accent: "bg-white/15 text-white",
+    tag: "3-Week Roadmap",
+    tab: "coach"
+  },
+  {
+    eyebrow: "DEDICATED AUTH",
+    title: "Sign in & stay right here.",
+    desc: "Powered by your own Supabase Auth & Postgres database with Row Level Security.",
+    bg: "bg-white text-[#1d1d1f] border border-black/[0.06]",
+    eyebrowColor: "text-[#0071e3]",
+    descColor: "text-[#6e6e73]",
+    accent: "bg-[#f5f5f7] text-[#1d1d1f]",
+    tag: "Supabase Ready",
+    tab: "settings"
+  },
+  {
+    eyebrow: "UNIFIED HEATMAP",
+    title: "Every streak on one calendar.",
+    desc: "Merge competitive submissions and GitHub commits across 365 days automatically.",
+    bg: "bg-gradient-to-br from-[#e8f8ee] to-[#c7f2d6] text-[#0c2d19]",
+    eyebrowColor: "text-[#0d6832]",
+    descColor: "text-[#1b4d2e]/80",
+    accent: "bg-white/80 text-[#0c2d19]",
+    tag: "365-Day View",
+    tab: "activity"
+  }
+];
+
+const MINI_HEATMAP = [
   [0, 1, 2, 1, 3, 2, 0],
-  [1, 2, 4, 2, 1, 0, 1],
+  [1, 2, 4, 2, 1, 1, 2],
   [2, 3, 1, 3, 4, 2, 1],
-  [0, 1, 2, 2, 3, 1, 0],
-  [1, 3, 4, 3, 2, 4, 2],
-  [2, 2, 1, 4, 3, 2, 1],
-  [1, 0, 2, 3, 4, 3, 2],
-  [3, 4, 2, 1, 2, 3, 1],
-  [2, 1, 3, 4, 2, 1, 2],
-  [1, 2, 4, 3, 3, 2, 0],
-  [2, 3, 2, 4, 4, 3, 2],
-  [3, 4, 3, 2, 4, 4, 3]
+  [1, 2, 3, 4, 3, 1, 2],
+  [2, 4, 4, 3, 2, 4, 3],
+  [3, 2, 3, 4, 4, 3, 2],
+  [1, 3, 2, 3, 4, 4, 3],
+  [2, 4, 4, 3, 4, 3, 4]
 ];
 
 export function LandingPage() {
-  const { currentUser, setAuthModalOpen, enterAsGuest, navigateTo, setCommandPaletteOpen } = useApp();
-  const [previewTab, setPreviewTab] = useState("overview");
-  const [showOpening, setShowOpening] = useState(true);
+  const {
+    currentUser,
+    setAuthModalOpen,
+    enterAsGuest,
+    navigateTo,
+    setCommandPaletteOpen
+  } = useApp();
 
-  const handleGetStarted = () => {
-    if (currentUser) {
+  const carouselRef = useRef(null);
+  const [selectedFeature, setSelectedFeature] = useState(null);
+
+  const openAuthOrWorkspace = () => {
+    if (currentUser && currentUser.provider !== "guest") {
       navigateTo("dashboard", "overview");
     } else {
       setAuthModalOpen(true);
     }
   };
 
-  const handleExploreDashboard = () => {
-    if (currentUser) {
-      navigateTo("dashboard", "overview");
-    } else {
-      enterAsGuest("overview");
-    }
+  const scrollCarousel = (dir) => {
+    if (!carouselRef.current) return;
+    carouselRef.current.scrollBy({ left: dir * 360, behavior: "smooth" });
   };
 
   return (
-    <div className="min-h-screen bg-[#07080a] text-[#f4f5f7] relative overflow-hidden">
-      <OpeningSequence visible={showOpening} onDone={() => setShowOpening(false)} />
-      {/* Ambient Raycast-style subtle radial gradients */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[520px] rounded-full bg-violet-600/[0.11] blur-[140px]" />
-        <div className="absolute top-[18%] right-[10%] w-[460px] h-[420px] rounded-full bg-blue-600/[0.08] blur-[130px]" />
-      </div>
-
-      {/* Minimal Navbar */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.06] rc-glass">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <a href="#/" className="focus:outline-none">
-            <BrandLogo size={26} />
+    <div className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f] selection:bg-[#0071e3]/20">
+      {/* Slim Apple frosted-glass navbar */}
+      <header className="sticky top-0 z-40 apple-glass border-b border-black/[0.06]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-4">
+          <a href="#/" className="focus:outline-none shrink-0">
+            <BrandLogo size={24} />
           </a>
 
-          <nav className="hidden md:flex items-center gap-7 text-[13px] font-medium text-zinc-400">
-            <a href="#platforms" className="hover:text-white transition-colors">Platforms</a>
-            <a href="#activity" className="hover:text-white transition-colors">Activity</a>
-            <a href="#ai-coach" className="hover:text-white transition-colors">AI Coach</a>
-            <a href="#analytics" className="hover:text-white transition-colors">Analytics</a>
+          <nav className="hidden md:flex items-center gap-7 text-[12px] font-medium text-[#1d1d1f]/80">
+            <a href="#latest" className="hover:text-[#0071e3] transition-colors">Latest</a>
+            <a href="#only-here" className="hover:text-[#0071e3] transition-colors">Features</a>
+            <a href="#platforms" className="hover:text-[#0071e3] transition-colors">Platforms</a>
+            <a href="#database" className="hover:text-[#0071e3] transition-colors">Supabase Auth</a>
+            <button
+              type="button"
+              onClick={() => enterAsGuest("overview")}
+              className="hover:text-[#0071e3] transition-colors"
+            >
+              Workspace
+            </button>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
-              className="hidden sm:inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06] text-xs text-zinc-400 transition-colors"
+              aria-label="Open command palette"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/[0.04] hover:bg-black/[0.08] text-[11px] font-medium text-[#6e6e73] transition-colors"
             >
-              <Command className="w-3.5 h-3.5" />
-              <span className="rc-kbd">⌘K</span>
+              <Command className="w-3 h-3" />
+              <span>⌘K</span>
             </button>
 
-            {currentUser ? (
+            {currentUser && currentUser.provider !== "guest" ? (
               <button
                 type="button"
                 onClick={() => navigateTo("dashboard", "overview")}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition-colors"
+                className="apple-btn-primary px-4 py-1.5 text-xs"
               >
-                <span>Open Workspace</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                Open Workspace
               </button>
             ) : (
               <>
                 <button
                   type="button"
                   onClick={() => setAuthModalOpen(true)}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors"
+                  className="px-3 py-1 text-xs font-medium text-[#1d1d1f] hover:text-[#0071e3] transition-colors"
                 >
                   Sign In
                 </button>
                 <button
                   type="button"
-                  onClick={handleGetStarted}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition-colors"
+                  onClick={openAuthOrWorkspace}
+                  className="apple-btn-primary px-4 py-1.5 text-xs"
                 >
-                  <span>Get Started</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  Get Started
                 </button>
               </>
             )}
@@ -130,499 +178,494 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="relative pt-12 sm:pt-16 pb-20 px-4 sm:px-6 rc-grid-bg">
-        <div className="max-w-5xl mx-auto text-center relative">
-          <HeroLogoCore />
-
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/[0.03] text-[12px] text-zinc-300 mb-6"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Unified Developer Analytics & AI Coaching</span>
-          </motion.div>
-
+      {/* Apple-style two-tone Hero Header + Category Strip */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-10">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <motion.h1
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.05 }}
-            className="text-4xl sm:text-6xl font-bold tracking-[-0.035em] leading-[1.06] text-white max-w-3xl mx-auto"
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-[-0.03em] leading-[1.08] max-w-3xl"
           >
-            Your entire coding journey.{" "}
-            <span className="bg-gradient-to-r from-white via-violet-200 to-blue-300 bg-clip-text text-transparent">
-              One workspace.
+            <span className="bg-gradient-to-r from-[#4a0057] via-[#0071e3] to-[#1d1d1f] bg-clip-text text-transparent">
+              Coding Coach.
+            </span>{" "}
+            <span className="text-[#6e6e73]">
+              The best way to master the code you love.
             </span>
           </motion.h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="mt-5 text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed"
-          >
-            Connect LeetCode, Codeforces, CodeChef, GeeksforGeeks, and GitHub into a single command center.
-            Track contest ratings, inspect unified coding streaks, and let AI Coding Coach pinpoint what to practice next.
-          </motion.p>
-
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.16 }}
-            className="mt-8 flex flex-wrap items-center justify-center gap-3"
+            transition={{ duration: 0.5, delay: 0.08 }}
+            className="flex flex-col items-start lg:items-end gap-2.5 shrink-0"
           >
-            <button
-              type="button"
-              onClick={handleGetStarted}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-black text-sm font-semibold hover:bg-zinc-200 shadow-[0_0_30px_rgba(255,255,255,0.16)] transition-all"
-            >
-              <span>Get Started</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={handleExploreDashboard}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-white/12 bg-white/[0.04] hover:bg-white/[0.08] text-sm font-medium text-zinc-100 transition-all"
-            >
-              <Terminal className="w-4 h-4 text-violet-400" />
-              <span>Explore Dashboard</span>
-            </button>
-          </motion.div>
-
-          {/* Floating Platform Integration Logos */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.25 }}
-            className="mt-11 flex flex-wrap items-center justify-center gap-3"
-          >
-            {FLOATING_PLATFORMS.map((plat, idx) => (
-              <motion.div
-                key={plat.key}
-                animate={{ y: [0, idx % 2 === 0 ? -4 : 4, 0] }}
-                transition={{ duration: 4.5 + idx * 0.4, repeat: Infinity, ease: "easeInOut", delay: plat.delay }}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-white/[0.08] bg-[#0e1016]/90 text-xs text-zinc-300 shadow-[0_6px_20px_rgba(0,0,0,0.45)]"
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={openAuthOrWorkspace}
+                className="apple-btn-primary px-5 py-2.5 text-sm"
               >
-                <PlatformIcon platform={plat.key} size={16} />
-                <span>{plat.name}</span>
-              </motion.div>
-            ))}
+                <span>Start Free</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => enterAsGuest("overview")}
+                className="apple-btn-secondary px-5 py-2.5 text-sm"
+              >
+                Explore Workspace
+              </button>
+            </div>
+            <p className="text-xs text-[#6e6e73]">
+              5 live coding platforms &bull; Supabase Auth &amp; Postgres ready
+            </p>
           </motion.div>
+        </div>
 
-          {/* Interactive Dashboard Preview */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-14 relative"
-          >
-            <div className="absolute -inset-px rounded-xl bg-gradient-to-b from-violet-500/25 via-blue-500/10 to-transparent blur-sm pointer-events-none" />
-            <div className="relative rounded-xl border border-white/12 bg-[#0b0c10]/95 shadow-[0_32px_100px_rgba(0,0,0,0.85)] overflow-hidden text-left">
-              {/* Window Chrome */}
-              <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.07] bg-[#0f1117]">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-                  <span className="ml-3 text-[11px] font-mono-num text-zinc-500">workspace://coding-coach</span>
+        {/* Horizontal Apple Store Category Icon Strip */}
+        <div className="mt-12 flex items-center gap-4 sm:gap-7 overflow-x-auto pb-3 no-scrollbar">
+          {CATEGORY_STRIP.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => enterAsGuest(item.tab)}
+                className="group flex flex-col items-center gap-2.5 shrink-0 min-w-[78px] focus:outline-none"
+              >
+                <div
+                  className={`w-16 h-16 rounded-2xl flex items-center justify-center shadow-[0_4px_16px_rgba(0,0,0,0.05)] group-hover:scale-105 group-hover:shadow-[0_10px_24px_rgba(0,0,0,0.1)] transition-all ${
+                    item.color || "bg-white border border-black/[0.04]"
+                  }`}
+                >
+                  {Icon ? (
+                    <Icon className="w-7 h-7" />
+                  ) : (
+                    <PlatformIcon platform={item.key} size={30} />
+                  )}
                 </div>
-                <div className="flex items-center gap-1 rounded-lg p-0.5 bg-white/[0.04] border border-white/[0.07]">
-                  {[
-                    { id: "overview", label: "Overview" },
-                    { id: "coach", label: "AI Coach" },
-                    { id: "activity", label: "Activity" }
-                  ].map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setPreviewTab(t.id)}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${
-                        previewTab === t.id ? "bg-white/[0.1] text-white" : "text-zinc-400 hover:text-zinc-200"
-                      }`}
-                    >
-                      {t.label}
-                    </button>
+                <span className="text-xs font-medium text-[#1d1d1f] group-hover:text-[#0071e3] transition-colors whitespace-nowrap">
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* SECTION: The latest. Take a look at what's new. */}
+      <section id="latest" className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-14">
+        <div className="flex items-end justify-between gap-4 mb-6">
+          <h2 className="text-2xl sm:text-[32px] font-bold tracking-[-0.025em]">
+            <span className="text-[#1d1d1f]">The latest.</span>{" "}
+            <span className="text-[#6e6e73]">Take a look at what&apos;s new.</span>
+          </h2>
+          <div className="hidden sm:flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => scrollCarousel(-1)}
+              aria-label="Scroll left"
+              className="w-9 h-9 rounded-full bg-[#e8e8ed] hover:bg-[#dcdce2] text-[#1d1d1f] flex items-center justify-center transition-colors"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollCarousel(1)}
+              aria-label="Scroll right"
+              className="w-9 h-9 rounded-full bg-[#e8e8ed] hover:bg-[#dcdce2] text-[#1d1d1f] flex items-center justify-center transition-colors"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        <div
+          ref={carouselRef}
+          className="flex gap-5 overflow-x-auto pb-4 no-scrollbar snap-x snap-mandatory"
+        >
+          {LATEST_CARDS.map((card) => (
+            <button
+              key={card.title}
+              type="button"
+              onClick={() => enterAsGuest(card.tab)}
+              className={`apple-bento snap-start text-left min-w-[300px] sm:min-w-[360px] h-[360px] p-7 flex flex-col justify-between relative overflow-hidden ${card.bg}`}
+            >
+              <div>
+                <p className={`text-[11px] font-bold uppercase tracking-wider ${card.eyebrowColor}`}>
+                  {card.eyebrow}
+                </p>
+                <h3 className="text-2xl sm:text-[26px] font-bold tracking-tight leading-tight mt-2">
+                  {card.title}
+                </h3>
+                <p className={`text-sm mt-2.5 leading-relaxed ${card.descColor}`}>
+                  {card.desc}
+                </p>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className={`text-xs font-semibold px-3 py-1.5 rounded-full ${card.accent}`}>
+                  {card.tag}
+                </span>
+                <span className="apple-plus-btn bg-white/90 text-[#1d1d1f] shadow">
+                  <Plus className="w-5 h-5" />
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* SECTION: Only at Coding Coach. The total package. (Inspired directly by Apple Store screenshot!) */}
+      <section id="only-here" className="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
+        <div className="mb-7">
+          <h2 className="text-2xl sm:text-[32px] font-bold tracking-[-0.025em]">
+            <span className="text-[#4a0057]">Only at Coding Coach.</span>{" "}
+            <span className="text-[#6e6e73]">The total package.</span>
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* Card 1: Warm Butter Yellow (#f9e076) */}
+          <motion.div
+            whileHover={{ y: -4 }}
+            transition={{ duration: 0.25 }}
+            onClick={() => enterAsGuest("overview")}
+            className="lg:col-span-4 rounded-[28px] bg-[#f9e076] text-[#1d1d1f] p-7 pb-0 flex flex-col justify-between min-h-[470px] overflow-hidden cursor-pointer relative shadow-[0_10px_30px_rgba(0,0,0,0.06)]"
+          >
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#1d1d1f]/65">
+                Coding Coach App
+              </p>
+              <h3 className="text-[28px] font-bold tracking-tight leading-[1.12] mt-2">
+                Put your goals on it.
+              </h3>
+              <p className="text-[15px] text-[#1d1d1f]/80 mt-2.5 leading-snug max-w-[270px]">
+                Make every streak unmistakably yours with daily targets and live progress synced to Supabase.
+              </p>
+            </div>
+
+            {/* Clean Apple-style phone frame preview */}
+            <div className="mt-6 mx-auto w-[86%] rounded-t-[34px] bg-white border-[7px] border-b-0 border-[#1d1d1f] pt-3 px-4 pb-5 shadow-xl relative">
+              <div className="w-16 h-4 rounded-full bg-[#1d1d1f] mx-auto mb-4" />
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between text-xs font-semibold">
+                  <span>Daily Streak</span>
+                  <span className="inline-flex items-center gap-1 text-[#0d6832] bg-[#e8f8ee] px-2 py-0.5 rounded-full">
+                    <Flame className="w-3 h-3" /> 18d
+                  </span>
+                </div>
+                <div className="grid grid-cols-8 gap-1">
+                  {MINI_HEATMAP.map((col, ci) => (
+                    <div key={ci} className="flex flex-col gap-1">
+                      {col.map((lvl, ri) => (
+                        <div
+                          key={ri}
+                          className={`aspect-square rounded-[3px] ${
+                            lvl === 0
+                              ? "bg-[#f0f0f3]"
+                              : lvl === 1
+                              ? "bg-[#b7e4c7]"
+                              : lvl === 2
+                              ? "bg-[#74c69d]"
+                              : lvl === 3
+                              ? "bg-[#34c759]"
+                              : "bg-[#00823b]"
+                          }`}
+                        />
+                      ))}
+                    </div>
                   ))}
                 </div>
-              </div>
-
-              {/* Preview Body */}
-              <div className="grid grid-cols-1 md:grid-cols-12 min-h-[320px]">
-                <div className="hidden md:flex md:col-span-3 flex-col justify-between border-r border-white/[0.06] p-4 bg-[#090a0e]">
-                  <div className="space-y-1">
-                    {["Overview", "Connected Platforms", "Analytics", "Coding Activity", "AI Coach", "Leaderboard"].map((item, i) => (
-                      <div
-                        key={item}
-                        className={`px-2.5 py-1.5 rounded-md text-xs flex items-center justify-between ${
-                          (previewTab === "overview" && i === 0) ||
-                          (previewTab === "coach" && i === 4) ||
-                          (previewTab === "activity" && i === 3)
-                            ? "bg-white/[0.08] text-white font-medium"
-                            : "text-zinc-500"
-                        }`}
-                      >
-                        <span>{item}</span>
-                        <span className="text-[10px] font-mono-num opacity-60">{i + 1}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="text-[11px] text-zinc-500 flex items-center justify-between pt-3 border-t border-white/[0.06]">
-                    <span>Interactive Preview</span>
-                    <span className="rc-kbd">⌘K</span>
-                  </div>
-                </div>
-
-                <div className="md:col-span-9 p-5 sm:p-6">
-                  {previewTab === "overview" && (
-                    <div className="space-y-5">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <div className="text-xs text-zinc-500">Workspace Snapshot</div>
-                          <div className="text-base font-semibold text-white">Multi-Platform Command Center</div>
-                        </div>
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-mono-num px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                          Live API Sync
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        {[
-                          { label: "Problems Solved", val: "1,284", sub: "Across 4 judges" },
-                          { label: "Active Streak", val: "18 days", sub: "Consistency 89/100" },
-                          { label: "CF Rating", val: "1,842", sub: "Expert · +64 peak" },
-                          { label: "GitHub Stars", val: "312", sub: "28 public repos" }
-                        ].map((k) => (
-                          <div key={k.label} className="rounded-lg border border-white/[0.07] bg-white/[0.025] p-3">
-                            <div className="text-[11px] text-zinc-500">{k.label}</div>
-                            <div className="text-lg font-semibold font-mono-num text-white mt-1">{k.val}</div>
-                            <div className="text-[11px] text-zinc-500 mt-0.5">{k.sub}</div>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-4 flex items-center justify-between">
-                        <div className="space-y-1">
-                          <div className="text-xs font-medium text-white flex items-center gap-2">
-                            <Sparkles className="w-3.5 h-3.5 text-violet-400" />
-                            <span>Coach Priority Signal</span>
-                          </div>
-                          <p className="text-xs text-zinc-400">
-                            Dynamic Programming & Graph Traversal represent 11% of your recent solves — recommended 4 medium drills this week.
-                          </p>
-                        </div>
-                        <ChevronRight className="w-4 h-4 text-zinc-500 shrink-0 hidden sm:block" />
-                      </div>
-                    </div>
-                  )}
-
-                  {previewTab === "coach" && (
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                          <Sparkles className="w-4 h-4 text-violet-400" />
-                          <span>AI Coding Coach · Diagnostic Engine</span>
-                        </div>
-                        <span className="text-[11px] font-mono-num text-violet-300 px-2 py-0.5 rounded bg-violet-500/15 border border-violet-500/25">
-                          Acceleration Track
-                        </span>
-                      </div>
-                      <div className="grid sm:grid-cols-2 gap-3">
-                        <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-3.5">
-                          <div className="text-xs font-medium text-zinc-300 mb-2">Detected Topic Gaps</div>
-                          <div className="space-y-2 text-xs">
-                            <div className="flex items-center justify-between text-zinc-400">
-                              <span>Dynamic Programming</span>
-                              <span className="font-mono-num text-rose-300">Needs Depth</span>
-                            </div>
-                            <div className="flex items-center justify-between text-zinc-400">
-                              <span>Graphs & Shortest Path</span>
-                              <span className="font-mono-num text-amber-300">Below Avg</span>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-3.5">
-                          <div className="text-xs font-medium text-zinc-300 mb-2">Today's Queue</div>
-                          <div className="space-y-1.5 text-xs text-zinc-400">
-                            <div>1. Course Schedule II (LeetCode · Med)</div>
-                            <div>2. CF 1400 Graph Upsolve</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {previewTab === "activity" && (
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div className="text-sm font-semibold text-white">Merged 365-Day Submission Cadence</div>
-                        <span className="text-xs font-mono-num text-zinc-400">4 platforms combined</span>
-                      </div>
-                      <div className="flex gap-1.5 overflow-hidden py-2">
-                        {PREVIEW_HEATMAP.map((col, ci) => (
-                          <div key={ci} className="flex flex-col gap-1.5 flex-1">
-                            {col.map((lvl, ri) => (
-                              <div
-                                key={ri}
-                                className={`h-4 rounded-[3px] border border-white/[0.05] ${
-                                  lvl === 0
-                                    ? "bg-white/[0.04]"
-                                    : lvl === 1
-                                    ? "bg-[#0e4429]"
-                                    : lvl === 2
-                                    ? "bg-[#006d32]"
-                                    : lvl === 3
-                                    ? "bg-[#26a641]"
-                                    : "bg-[#39d353]"
-                                }`}
-                              />
-                            ))}
-                          </div>
-                        ))}
-                      </div>
-                      <p className="text-xs text-zinc-500">
-                        Automatically aggregates accepted submissions, contest days, and GitHub commit activity into a single calendar.
-                      </p>
-                    </div>
-                  )}
+                <div className="pt-2 flex items-center justify-between text-[11px] text-[#6e6e73]">
+                  <span>Today: 3/2 goal met</span>
+                  <CheckCircle2 className="w-4 h-4 text-[#34c759]" />
                 </div>
               </div>
             </div>
-          </motion.div>
-        </div>
-      </section>
 
-      {/* Platform Integrations Section */}
-      <section id="platforms" className="py-20 px-4 sm:px-6 border-t border-white/[0.06]">
-        <div className="max-w-6xl mx-auto">
-          <div className="max-w-2xl mb-12">
-            <span className="text-xs font-mono-num uppercase tracking-widest text-violet-400">Integrations</span>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white mt-2">
-              Five ecosystems. Zero tab switching.
-            </h2>
-            <p className="text-sm sm:text-base text-zinc-400 mt-3">
-              Paste a full profile URL or username once. Coding Coach fetches live verified stats via official APIs and resilient scrapers.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {[
-              { key: "leetcode", name: "LeetCode", desc: "Easy/Med/Hard solved counts, topic tags, contest rating & recent AC list." },
-              { key: "codeforces", name: "Codeforces", desc: "Rating trajectory, rank title, best rank, submission tags & contest log." },
-              { key: "codechef", name: "CodeChef", desc: "Star tiers (1★–7★), division (Div 1–4), global/country rank & history." },
-              { key: "gfg", name: "GeeksforGeeks", desc: "Total solved problems, coding score, institute rank & POD streak." },
-              { key: "github", name: "GitHub", desc: "Public repositories, stars, forks, top languages & contribution calendar." }
-            ].map((p, i) => (
-              <motion.div
-                key={p.key}
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.4, delay: i * 0.05 }}
-                className="rc-surface rc-surface-hover rounded-xl p-5 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="w-10 h-10 rounded-lg border border-white/10 bg-white/[0.04] flex items-center justify-center mb-4">
-                    <PlatformIcon platform={p.key} size={20} />
-                  </div>
-                  <h3 className="text-sm font-semibold text-white">{p.name}</h3>
-                  <p className="text-xs text-zinc-400 mt-2 leading-relaxed">{p.desc}</p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between text-[11px] font-mono-num text-zinc-500">
-                  <span>Live Endpoint</span>
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Animated Coding Activity Visualization Section */}
-      <section id="activity" className="py-20 px-4 sm:px-6 border-t border-white/[0.06] bg-[#090a0e]">
-        <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-5">
-            <span className="text-xs font-mono-num uppercase tracking-widest text-blue-400">Activity Engine</span>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white mt-2">
-              Every submission, unified on one timeline.
-            </h2>
-            <p className="text-sm sm:text-base text-zinc-400 mt-3 leading-relaxed">
-              Your competitive programming solves and open-source commits merge cleanly into a single 365-day activity map, revealing streaks, weekly cadence, and momentum drops before they happen.
-            </p>
-            <div className="mt-6 space-y-3 text-xs text-zinc-300">
-              {[
-                { icon: Activity, text: "Real-time streak & active-day computation across platforms" },
-                { icon: Calendar, text: "Upcoming contest countdowns from LeetCode, Codeforces & CodeChef" },
-                { icon: ShieldCheck, text: "Edge-cached APIs with clean fallback and rate-limit protection" }
-              ].map((row, idx) => {
-                const Icon = row.icon;
-                return (
-                  <div key={idx} className="flex items-center gap-2.5">
-                    <Icon className="w-4 h-4 text-violet-400 shrink-0" />
-                    <span>{row.text}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="lg:col-span-7">
-            <div className="rc-surface rounded-xl p-5 sm:p-6">
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-medium text-zinc-300">Animated Activity Cadence</span>
-                <span className="text-[11px] font-mono-num text-zinc-500">12-Week Velocity Snapshot</span>
-              </div>
-              <div className="grid grid-cols-12 gap-1.5">
-                {PREVIEW_HEATMAP.map((col, ci) => (
-                  <div key={ci} className="flex flex-col gap-1.5">
-                    {col.map((lvl, ri) => (
-                      <motion.div
-                        key={ri}
-                        initial={{ opacity: 0.25, scale: 0.85 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.35, delay: (ci * 7 + ri) * 0.008 }}
-                        className={`aspect-square rounded-[3px] border border-white/[0.05] ${
-                          lvl === 0
-                            ? "bg-white/[0.03]"
-                            : lvl === 1
-                            ? "bg-[#0e4429]"
-                            : lvl === 2
-                            ? "bg-[#006d32]"
-                            : lvl === 3
-                            ? "bg-[#26a641]"
-                            : "bg-[#39d353] shadow-[0_0_8px_rgba(57,211,83,0.35)]"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* AI Coding Coach Feature Showcase */}
-      <section id="ai-coach" className="py-20 px-4 sm:px-6 border-t border-white/[0.06]">
-        <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 order-2 lg:order-1">
-            <div className="rc-surface rounded-xl p-6 space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-white/[0.07]">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-violet-400" />
-                  <span className="text-sm font-semibold text-white">AI Coach Diagnostic</span>
-                </div>
-                <span className="text-[11px] font-mono-num text-zinc-500">Grounded in Live Stats</span>
-              </div>
-              <div className="grid sm:grid-cols-3 gap-3">
-                {[
-                  { icon: Target, title: "Weak-Topic Detection", body: "Compares your solved tag counts across core DSA pillars." },
-                  { icon: Layers, title: "3-Week Roadmap", body: "Phased weekly plan calibrated to your current volume & rating." },
-                  { icon: TrendingUp, title: "Daily Practice Queue", body: "Actionable problem sets linked directly to the topic gaps." }
-                ].map((box) => {
-                  const Icon = box.icon;
-                  return (
-                    <div key={box.title} className="rounded-lg border border-white/[0.07] bg-white/[0.025] p-3.5">
-                      <Icon className="w-4 h-4 text-violet-400 mb-2" />
-                      <div className="text-xs font-semibold text-white">{box.title}</div>
-                      <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">{box.body}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 order-1 lg:order-2">
-            <span className="text-xs font-mono-num uppercase tracking-widest text-violet-400">AI Coding Coach</span>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white mt-2">
-              Real diagnostics, never fabricated scores.
-            </h2>
-            <p className="text-sm sm:text-base text-zinc-400 mt-3 leading-relaxed">
-              Instead of generic advice, Coding Coach inspects your real LeetCode topic counts, Codeforces submission tags, difficulty splits, and contest history to surface exactly where your next rating jump is hiding.
-            </p>
             <button
               type="button"
-              onClick={handleExploreDashboard}
-              className="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-white/12 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-semibold text-white transition-colors"
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedFeature("goals");
+              }}
+              aria-label="Learn more about daily goals"
+              className="apple-plus-btn bg-white/95 text-[#1d1d1f] shadow-md absolute bottom-5 right-5"
             >
-              <span>Launch AI Coach in Workspace</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <Plus className="w-5 h-5" />
             </button>
-          </div>
-        </div>
-      </section>
+          </motion.div>
 
-      {/* Analytics & Productivity Section */}
-      <section id="analytics" className="py-20 px-4 sm:px-6 border-t border-white/[0.06] bg-[#090a0e]">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs font-mono-num uppercase tracking-widest text-zinc-400">Productivity & Analytics</span>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white mt-2">
-              Built for keyboard-first speed.
-            </h2>
-          </div>
+          {/* Card 2: Sky Blue (#7ad4ff) */}
+          <motion.div
+            whileHover={{ y: -4 }}
+            transition={{ duration: 0.25 }}
+            onClick={() => enterAsGuest("platforms")}
+            className="lg:col-span-4 rounded-[28px] bg-[#7ad4ff] text-[#0c2340] p-7 pb-0 flex flex-col justify-between min-h-[470px] overflow-hidden cursor-pointer relative shadow-[0_10px_30px_rgba(0,0,0,0.06)]"
+          >
+            <div>
+              <h3 className="text-[28px] font-bold tracking-tight leading-[1.15]">
+                Sync 5 platforms with live APIs or one click.
+              </h3>
+            </div>
 
-          <div className="grid md:grid-cols-3 gap-4">
-            {[
-              {
-                icon: BarChart3,
-                title: "Weekly & Monthly Velocity",
-                desc: "Track 7-day cadence and 6-month submission trends with interactive Recharts visualizations."
-              },
-              {
-                icon: Command,
-                title: "Raycast-Style Command Bar",
-                desc: "Press ⌘K anywhere to jump across views, sync handles, load benchmarks, or open your share card."
-              },
-              {
-                icon: Trophy,
-                title: "Live Peer Benchmarking",
-                desc: "Compare your real platform metrics side-by-side with any public LeetCode, Codeforces, or GitHub handle."
-              }
-            ].map((card) => {
-              const Icon = card.icon;
-              return (
-                <div key={card.title} className="rc-surface rc-surface-hover rounded-xl p-6">
-                  <div className="w-9 h-9 rounded-lg border border-white/10 bg-white/[0.04] flex items-center justify-center mb-4">
-                    <Icon className="w-4 h-4 text-violet-400" />
+            {/* Clean Apple-style floating white bag/card visual */}
+            <div className="mt-8 mx-auto w-[86%] rounded-t-[28px] bg-white px-5 pt-6 pb-8 shadow-[0_-8px_30px_rgba(12,35,64,0.12)] space-y-3">
+              {[
+                { key: "leetcode", name: "LeetCode", metric: "Easy / Med / Hard" },
+                { key: "codeforces", name: "Codeforces", metric: "Live Rating & Rank" },
+                { key: "codechef", name: "CodeChef", metric: "Stars & Division" },
+                { key: "github", name: "GitHub", metric: "Repos & Stars" }
+              ].map((plat) => (
+                <div
+                  key={plat.key}
+                  className="flex items-center justify-between py-2 border-b border-black/[0.06] last:border-b-0"
+                >
+                  <div className="flex items-center gap-3">
+                    <PlatformIcon platform={plat.key} size={22} />
+                    <div>
+                      <p className="text-xs font-bold text-[#1d1d1f]">{plat.name}</p>
+                      <p className="text-[10px] text-[#6e6e73]">{plat.metric}</p>
+                    </div>
                   </div>
-                  <h3 className="text-sm font-semibold text-white">{card.title}</h3>
-                  <p className="text-xs text-zinc-400 mt-2 leading-relaxed">{card.desc}</p>
+                  <CheckCircle2 className="w-4 h-4 text-[#0071e3]" />
                 </div>
-              );
-            })}
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedFeature("platforms");
+              }}
+              aria-label="Learn more about platform sync"
+              className="apple-plus-btn bg-white/95 text-[#1d1d1f] shadow-md absolute bottom-5 right-5"
+            >
+              <Plus className="w-5 h-5" />
+            </button>
+          </motion.div>
+
+          {/* Column 3: Stacked Deep Plum + Soft Lavender cards */}
+          <div className="lg:col-span-4 grid grid-rows-2 gap-5 min-h-[470px]">
+            {/* Top card: Deep Plum (#4a0057) */}
+            <motion.div
+              whileHover={{ y: -4 }}
+              transition={{ duration: 0.25 }}
+              onClick={() => enterAsGuest("coach")}
+              className="rounded-[28px] bg-[#4a0057] text-white p-7 flex flex-col justify-between cursor-pointer relative shadow-[0_10px_30px_rgba(74,0,87,0.2)]"
+            >
+              <Sparkles className="w-9 h-9 text-white/90" />
+              <div>
+                <h3 className="text-[24px] font-bold tracking-tight leading-[1.18] max-w-[260px]">
+                  AI Coach. Plus Instant Topic Diagnostics.
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedFeature("coach");
+                }}
+                aria-label="Learn more about AI Coach"
+                className="apple-plus-btn bg-white text-[#4a0057] shadow-md absolute bottom-5 right-5"
+              >
+                <Plus className="w-5 h-5" />
+              </button>
+            </motion.div>
+
+            {/* Bottom card: Soft Lavender (#d6c2f0) */}
+            <motion.div
+              whileHover={{ y: -4 }}
+              transition={{ duration: 0.25 }}
+              onClick={() => setAuthModalOpen(true)}
+              className="rounded-[28px] bg-[#d6c2f0] text-[#2c1445] p-7 flex flex-col justify-between cursor-pointer relative shadow-[0_10px_30px_rgba(0,0,0,0.06)]"
+            >
+              <Database className="w-9 h-9 text-[#2c1445]" />
+              <div>
+                <h3 className="text-[22px] font-bold tracking-tight leading-[1.2] max-w-[260px]">
+                  Sign in with Supabase Auth. Own 100% of your user database.
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedFeature("supabase");
+                }}
+                aria-label="Learn more about Supabase Auth"
+                className="apple-plus-btn bg-white/90 text-[#2c1445] shadow-md absolute bottom-5 right-5"
+              >
+                <Plus className="w-5 h-5" />
+              </button>
+            </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Professional Footer */}
-      <footer className="border-t border-white/[0.07] py-10 px-4 sm:px-6 bg-[#07080a]">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-          <div>
-            <BrandLogo size={24} />
-            <p className="text-xs text-zinc-500 mt-2">
-              Unified competitive programming, open-source analytics & AI practice coaching.
+      {/* Platforms & Supabase Feature Highlights */}
+      <section id="platforms" className="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
+        <div className="mb-7">
+          <h2 className="text-2xl sm:text-[32px] font-bold tracking-[-0.025em]">
+            <span className="text-[#1d1d1f]">Connected ecosystems.</span>{" "}
+            <span className="text-[#6e6e73]">Built for real engineers.</span>
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          {[
+            { key: "leetcode", name: "LeetCode", desc: "Difficulty splits, tags, contest rating & recent AC." },
+            { key: "codeforces", name: "Codeforces", desc: "Live rank, peak rating, submission tags & log." },
+            { key: "codechef", name: "CodeChef", desc: "Star tiers, divisions & global contest standing." },
+            { key: "gfg", name: "GeeksforGeeks", desc: "Total solved, coding score & POD streak." },
+            { key: "github", name: "GitHub", desc: "Repos, stars, forks & 365-day commit map." }
+          ].map((p) => (
+            <button
+              key={p.key}
+              type="button"
+              onClick={() => enterAsGuest("platforms")}
+              className="apple-card apple-card-hover p-6 text-left flex flex-col justify-between min-h-[190px]"
+            >
+              <div>
+                <div className="w-11 h-11 rounded-2xl bg-[#f5f5f7] flex items-center justify-center mb-4">
+                  <PlatformIcon platform={p.key} size={22} />
+                </div>
+                <h3 className="text-base font-bold text-[#1d1d1f]">{p.name}</h3>
+                <p className="text-xs text-[#6e6e73] mt-1.5 leading-relaxed">{p.desc}</p>
+              </div>
+              <span className="text-xs font-semibold text-[#0071e3] mt-4">
+                Connect ›
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Supabase Auth & DB Highlight Banner */}
+      <section id="database" className="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
+        <div className="apple-card p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="max-w-xl space-y-3">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0071e3] bg-[#0071e3]/10 px-3 py-1 rounded-full">
+              <ShieldCheck className="w-3.5 h-3.5" /> Dedicated Supabase Auth &amp; Database
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">
+              Your users stay here. Your data stays yours.
+            </h2>
+            <p className="text-sm sm:text-base text-[#6e6e73] leading-relaxed">
+              We removed the old shared Supabase redirect so sign-in never opens another project. Run <code className="font-mono-num text-xs bg-[#f5f5f7] px-1.5 py-0.5 rounded">supabase/schema.sql</code> in your own project to store profiles, handles, daily goals, and historical snapshots with strict Row Level Security.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-6 text-xs text-zinc-400">
-            <a href="#platforms" className="hover:text-white transition-colors">Platforms</a>
-            <a href="#activity" className="hover:text-white transition-colors">Activity</a>
-            <a href="#ai-coach" className="hover:text-white transition-colors">AI Coach</a>
-            <button type="button" onClick={handleExploreDashboard} className="hover:text-white transition-colors">
-              Workspace
+          <div className="flex flex-wrap gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => setAuthModalOpen(true)}
+              className="apple-btn-primary px-6 py-3 text-sm"
+            >
+              Sign In / Create Account
+            </button>
+            <button
+              type="button"
+              onClick={() => enterAsGuest("settings")}
+              className="apple-btn-secondary px-6 py-3 text-sm"
+            >
+              Configure Supabase
             </button>
           </div>
         </div>
-        <div className="max-w-6xl mx-auto mt-8 pt-6 border-t border-white/[0.05] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-zinc-600">
-          <span>© 2026 Coding Coach. Powered by live platform APIs and Supabase Auth.</span>
-          <span className="font-mono-num">Press ⌘K to open Command Palette</span>
+      </section>
+
+      {/* Apple-style Quick Links & Footer */}
+      <footer className="border-t border-black/[0.08] bg-[#f5f5f7] py-12 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto space-y-8">
+          <div>
+            <h3 className="text-lg font-bold text-[#1d1d1f] mb-4">Quick Links</h3>
+            <div className="flex flex-wrap gap-2.5">
+              {[
+                { label: "Overview", icon: Activity, tab: "overview" },
+                { label: "Connected Platforms", icon: Database, tab: "platforms" },
+                { label: "Analytics", icon: BarChart3, tab: "analytics" },
+                { label: "AI Coach", icon: Sparkles, tab: "coach" },
+                { label: "Leaderboard", icon: Trophy, tab: "leaderboard" },
+                { label: "Supabase Settings", icon: ShieldCheck, tab: "settings" }
+              ].map(({ label, icon: Icon, tab }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => enterAsGuest(tab)}
+                  className="apple-btn-secondary px-4 py-2 text-xs gap-2"
+                >
+                  <Icon className="w-3.5 h-3.5 text-[#0071e3]" />
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="pt-6 border-t border-black/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[#6e6e73]">
+            <BrandLogo size={22} />
+            <p>© 2026 Coding Coach. Inspired by clean Apple design &bull; Powered by Supabase Auth.</p>
+          </div>
         </div>
       </footer>
+
+      {/* Quick Info Modal when clicking '+' buttons on bento cards */}
+      {selectedFeature && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/35 backdrop-blur-md"
+          onClick={() => setSelectedFeature(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-[28px] p-7 max-w-md w-full shadow-2xl space-y-4"
+          >
+            <h3 className="text-xl font-bold text-[#1d1d1f]">
+              {selectedFeature === "goals"
+                ? "Daily Goals & Streak Engine"
+                : selectedFeature === "platforms"
+                ? "5 Live Platform Integrations"
+                : selectedFeature === "coach"
+                ? "AI Coding Coach Diagnostics"
+                : "Dedicated Supabase Auth & DB"}
+            </h3>
+            <p className="text-sm text-[#6e6e73] leading-relaxed">
+              {selectedFeature === "goals"
+                ? "Set your daily submission target (1–5 problems/day). Every synced platform merges into a unified 365-day heatmap and live consistency score."
+                : selectedFeature === "platforms"
+                ? "Paste your profile URL or username for LeetCode, Codeforces, CodeChef, GeeksforGeeks, and GitHub. Live APIs fetch ratings, solved counts, and contest history."
+                : selectedFeature === "coach"
+                ? "Coding Coach inspects your real solved topic tags to detect gaps, recommend daily drills, and build a 3-week improvement roadmap."
+                : "Connect your own Supabase project URL and anon key inside Settings or .env, then run supabase/schema.sql. Users stay strictly inside Coding Coach and save directly to your Postgres tables."}
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setSelectedFeature(null)}
+                className="apple-btn-secondary px-4 py-2 text-xs"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const target =
+                    selectedFeature === "supabase"
+                      ? "settings"
+                      : selectedFeature === "goals"
+                      ? "activity"
+                      : selectedFeature;
+                  setSelectedFeature(null);
+                  enterAsGuest(target);
+                }}
+                className="apple-btn-primary px-5 py-2 text-xs"
+              >
+                Open Feature
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

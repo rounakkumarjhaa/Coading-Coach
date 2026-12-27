@@ -25,17 +25,25 @@ export const NAV_ITEMS = [
 ];
 
 export function Sidebar({ mobileOpen, onCloseMobile }) {
-  const { activeTab, setActiveTab, navigateTo, currentUser, signOut, setCommandPaletteOpen, handles } = useApp();
+  const {
+    activeTab,
+    setActiveTab,
+    navigateTo,
+    currentUser,
+    signOut,
+    setCommandPaletteOpen,
+    handles
+  } = useApp();
   const connectedCount = Object.values(handles).filter(Boolean).length;
 
   const content = (
-    <div className="flex flex-col h-full bg-[#0b0c10] border-r border-white/[0.08] w-64 select-none">
-      <div className="flex items-center justify-between px-4 h-14 border-b border-white/[0.06]">
+    <div className="flex flex-col h-full bg-[#fbfbfd] border-r border-black/[0.06] w-64 select-none">
+      <div className="flex items-center justify-between px-5 h-14 border-b border-black/[0.05]">
         <button
           type="button"
           onClick={() => navigateTo("landing")}
-          className="text-left focus:outline-none hover:opacity-90 transition-opacity"
-          title="Back to Landing Page"
+          className="text-left focus:outline-none hover:opacity-80 transition-opacity"
+          title="Back to Home"
         >
           <BrandLogo size={26} />
         </button>
@@ -43,32 +51,29 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
           <button
             type="button"
             onClick={onCloseMobile}
-            className="lg:hidden p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06]"
+            className="lg:hidden p-1.5 rounded-full text-[#6e6e73] hover:text-[#1d1d1f] hover:bg-black/[0.05]"
           >
             <X className="w-4 h-4" />
           </button>
         )}
       </div>
 
-      <div className="px-3 pt-3 pb-2">
+      <div className="px-3.5 pt-4 pb-2">
         <button
           type="button"
           onClick={() => setCommandPaletteOpen(true)}
-          className="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-white/[0.08] bg-white/[0.025] hover:bg-white/[0.05] text-xs text-zinc-400 transition-colors"
+          className="w-full flex items-center justify-between px-3.5 py-2 rounded-full bg-[#f5f5f7] hover:bg-[#ebebef] text-xs text-[#6e6e73] transition-colors"
         >
           <span className="flex items-center gap-2">
-            <Command className="w-3.5 h-3.5 text-zinc-500" />
-            <span>Quick Command</span>
+            <Command className="w-3.5 h-3.5 text-[#86868b]" />
+            <span>Quick Search</span>
           </span>
-          <span className="flex items-center gap-1">
-            <span className="rc-kbd">⌘</span>
-            <span className="rc-kbd">K</span>
-          </span>
+          <span className="rc-kbd text-[10px]">⌘K</span>
         </button>
       </div>
 
       <nav className="flex-1 px-3 py-2 space-y-0.5 overflow-y-auto">
-        <div className="px-2.5 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-zinc-600">
+        <div className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#86868b]">
           Workspace
         </div>
         {NAV_ITEMS.map((item) => {
@@ -82,41 +87,50 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
                 setActiveTab(item.id);
                 if (onCloseMobile) onCloseMobile();
               }}
-              className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-[13px] font-medium transition-all ${
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-2xl text-[13px] font-medium transition-all ${
                 active
-                  ? "bg-white/[0.08] text-white border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-                  : "text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04] border border-transparent"
+                  ? "bg-[#1d1d1f] text-white shadow-sm"
+                  : "text-[#6e6e73] hover:text-[#1d1d1f] hover:bg-[#f0f0f3]"
               }`}
             >
               <span className="flex items-center gap-2.5 truncate">
-                <Icon className={`w-4 h-4 shrink-0 ${active ? "text-violet-400" : "text-zinc-500"}`} />
+                <Icon className={`w-4 h-4 shrink-0 ${active ? "text-white" : "text-[#86868b]"}`} />
                 <span className="truncate">{item.label}</span>
               </span>
               <span className="flex items-center gap-1.5">
                 {item.id === "platforms" && connectedCount > 0 && (
-                  <span className="text-[10px] font-mono-num px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/25">
+                  <span
+                    className={`text-[10px] font-mono-num px-1.5 py-0.5 rounded-full ${
+                      active
+                        ? "bg-white/20 text-white"
+                        : "bg-[#0071e3]/10 text-[#0071e3]"
+                    }`}
+                  >
                     {connectedCount}/5
                   </span>
                 )}
-                <span className="hidden sm:inline-flex rc-kbd text-[10px] opacity-60">{item.shortcut}</span>
               </span>
             </button>
           );
         })}
       </nav>
 
-      <div className="p-3 border-t border-white/[0.06]">
-        <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/[0.025] border border-white/[0.06]">
+      <div className="p-3.5 border-t border-black/[0.06]">
+        <div className="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#f5f5f7]">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
-              src={currentUser?.avatar || "https://api.dicebear.com/7.x/bottts/svg?seed=codingcoach"}
+              src={currentUser?.avatar || "https://api.dicebear.com/7.x/initials/svg?seed=CC&backgroundColor=0071e3"}
               alt={currentUser?.name || "User"}
-              className="w-7 h-7 rounded-full object-cover border border-white/10 shrink-0"
+              className="w-8 h-8 rounded-full object-cover border border-black/10 shrink-0"
             />
             <div className="min-w-0">
-              <div className="text-xs font-medium text-white truncate">{currentUser?.name || "Developer"}</div>
-              <div className="text-[10px] text-zinc-500 truncate">
-                {currentUser?.provider === "google" ? "Google Synced" : "Local Session"}
+              <div className="text-xs font-semibold text-[#1d1d1f] truncate">
+                {currentUser?.name || "Developer"}
+              </div>
+              <div className="text-[10px] text-[#6e6e73] truncate">
+                {currentUser?.provider && currentUser.provider !== "guest"
+                  ? "Supabase Synced"
+                  : "Local Guest"}
               </div>
             </div>
           </div>
@@ -124,7 +138,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
             type="button"
             onClick={signOut}
             title="Sign out"
-            className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.06] transition-colors shrink-0"
+            className="p-1.5 rounded-full text-[#6e6e73] hover:text-[#1d1d1f] hover:bg-black/[0.06] transition-colors shrink-0"
           >
             <LogOut className="w-3.5 h-3.5" />
           </button>
@@ -138,8 +152,8 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
       <aside className="hidden lg:block shrink-0 h-screen sticky top-0">{content}</aside>
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-black/70 backdrop-blur-xs" onClick={onCloseMobile} />
-          <div className="relative z-10 h-full">{content}</div>
+          <div className="fixed inset-0 bg-black/30 backdrop-blur-sm" onClick={onCloseMobile} />
+          <div className="relative z-10 h-full shadow-2xl">{content}</div>
         </div>
       )}
     </>

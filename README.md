@@ -1,67 +1,41 @@
-# Coding Coach — Unified Developer Analytics & AI Coaching Workspace
+# Coding Coach — Developer Analytics & AI Coaching Workspace
 
-A Raycast-inspired dark developer analytics and competitive programming workspace built with **React, Vite, Tailwind CSS, Recharts, Framer Motion, Node.js, Express, and Supabase Authentication**.
+A clean, Apple Store-inspired developer analytics workspace unifying **LeetCode**, **Codeforces**, **CodeChef**, **GeeksforGeeks**, and **GitHub** with **dedicated Supabase Auth & Postgres persistence**.
 
-Track solved problems, contest ratings, submission velocity, and open-source contributions across **LeetCode**, **Codeforces**, **CodeChef**, **GeeksforGeeks**, and **GitHub** in one unified workspace.
+## What Changed
 
----
+- **Apple Store-inspired UI Redesign**: Light `#f5f5f7` canvas, frosted-glass navigation, pure-white `rounded-[26px]` bento cards, signature accent cards (`#f9e076`, `#7ad4ff`, `#4a0057`, `#d6c2f0`), crisp `Inter` / SF typography, Apple Blue (`#0071e3`) controls, and refined Recharts visualizations.
+- **Fixed Sign-In Redirect Bug**: Removed the hardcoded shared Supabase project URL/key (`znynzlweuwtehigifoqy.supabase.co`) that redirected sign-ins into another project.
+- **Dedicated Supabase Auth & Database**:
+  - Supports **Email/Password Sign In**, **Sign Up**, **Magic Link**, **Google OAuth**, and **Local Guest** mode.
+  - Auto-syncs `profiles`, `daily_goal`, `platform_handles`, and `platform_snapshots` when authenticated.
+  - Configure via `.env` (`VITE_SUPABASE_URL` & `VITE_SUPABASE_ANON_KEY`) or directly inside **Dashboard → Settings → Supabase Auth & User Database**.
 
-## Key Features
+## Dedicated Supabase Setup (Stop Redirecting to Other Projects)
 
-### Marketing Landing & Launch Experience
-- **Warrior Crest Opening & 3D Emblem**: Animated SVG crest forging sequence and cursor-reactive 3D centerpiece.
-- **Interactive Workspace Preview**: Tabbed preview for Overview, AI Coach, and Coding Activity before signing in.
-- **Authentication**: Google OAuth via Supabase (`@supabase/supabase-js`) plus Guest Workspace exploration.
+1. Create a **new** project at [supabase.com](https://supabase.com) specifically for Coding Coach.
+2. Open **SQL Editor** in that Supabase project and run [`supabase/schema.sql`](supabase/schema.sql).
+3. In **Authentication → URL Configuration**:
+   - Set **Site URL** to your Coding Coach URL (e.g. `http://localhost:5173` for local dev or your Vercel domain in production).
+   - Add the same URL(s) to **Redirect URLs**.
+4. (Optional) Enable **Google** under **Authentication → Providers**.
+5. Add your credentials to `.env` (or paste them in **Settings** inside the app):
+   ```env
+   VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+   VITE_SUPABASE_ANON_KEY=your_anon_public_key
+   ```
 
-### 7-View Analytics Workspace
-- **Overview**: Total problems solved, current coding streak, contest standing, consistency score, daily submission goal progress, emerald-green 7-day velocity chart, 365-day activity heatmap, recent submissions, and upcoming contests.
-- **Connected Platforms**: Live profile cards for **LeetCode**, **CodeChef**, **Codeforces**, **GeeksforGeeks**, and **GitHub** with URL-to-handle auto-extraction, sync timestamps, and connection status badges.
-- **Analytics**: Weekly & 6-month submission charts, Codeforces/LeetCode/CodeChef contest rating trajectories, LeetCode difficulty split, topic skill distribution, and filterable historical contest performance.
-- **Coding Activity**: Full 365-day emerald-green contribution heatmap, daily target selector (`1`, `2`, `3`, or `5/day`), recent submissions feed, and upcoming contest calendar.
-- **AI Coding Coach**: Data-grounded chat assistant, suggested prompts, weak-topic detection (from real LeetCode & Codeforces tag counts), personalized 3-week roadmap, daily practice recommendations, and progress insights.
-- **Leaderboard**: Side-by-side live peer & public benchmark comparison fetched directly from platform APIs.
-- **Settings**: Supabase Google session controls, daily target configuration, shareable developer card modal, and workspace data reset.
-
-### Keyboard Shortcuts
-- `⌘K` / `Ctrl+K` — Open Command Palette
-- `1` – `7` — Switch between Workspace sidebar views
-- `Esc` — Close modals and palette
-
----
-
-## Tech Stack
-
-- **Frontend**: React 19, Vite 8, Tailwind CSS 4, Lucide Icons, Recharts, Framer Motion, Supabase JS
-- **Backend**: Node.js, Express 5, `express-rate-limit`, `cors`
-- **APIs**:
-  - `GET /api/leetcode/:username`
-  - `GET /api/codeforces/:handle`
-  - `GET /api/codechef/:handle`
-  - `GET /api/gfg/:username`
-  - `GET /api/github/:username`
-  - `GET /api/contests/upcoming`
-  - `GET /api/health`
-
----
-
-## Getting Started
+## Local Development
 
 ```bash
 npm install
-npm run build
-npm start
+npm run start      # Express API backend (http://localhost:3000)
+npm run dev:ui     # Vite React frontend (http://localhost:5173)
 ```
 
-- Production server runs at `http://localhost:3000` (or `PORT=3033 npm start`).
-- Development UI with hot reload: `npm run dev:ui` (proxies `/api` to `http://localhost:3000`).
-- Run backend smoke tests: `npm test`.
+## Build & Smoke Tests
 
-### Environment Variables
-Configure in `.env` (or Vercel Project Settings):
-- `GITHUB_TOKEN` (optional): Increases GitHub API rate limits from 60/hr to 5,000/hr.
-
----
-
-## License
-
-MIT License.
+```bash
+npm run build      # Builds frontend/dist
+npm test           # Runs backend smoke tests
+```

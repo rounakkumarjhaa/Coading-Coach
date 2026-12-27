@@ -40,7 +40,7 @@ export function ShareModal() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/35 backdrop-blur-md"
           onClick={() => setShareModalOpen(false)}
         >
           <motion.div
@@ -48,45 +48,44 @@ export function ShareModal() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg rounded-xl border border-white/12 bg-[#0e1015] p-6 shadow-2xl"
+            className="w-full max-w-lg rounded-[28px] border border-black/[0.06] bg-white p-6 shadow-[0_30px_90px_rgba(0,0,0,0.2)]"
           >
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-semibold text-white">Shareable Developer Card</h3>
+              <h3 className="text-base font-semibold text-[#1d1d1f]">Shareable Developer Card</h3>
               <button
                 type="button"
                 onClick={() => setShareModalOpen(false)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06]"
+                className="w-8 h-8 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] text-[#1d1d1f] flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="relative overflow-hidden rounded-xl border border-white/12 bg-gradient-to-br from-[#141722] via-[#0d0f15] to-[#0a0b10] p-5 mb-5">
-              <div className="absolute -top-20 -right-20 w-52 h-52 rounded-full bg-violet-500/15 blur-3xl pointer-events-none" />
-              <div className="flex items-center justify-between mb-5 relative">
-                <BrandLogo size={24} />
-                <span className="text-[10px] font-mono-num uppercase tracking-wider px-2 py-0.5 rounded border border-white/10 bg-white/[0.04] text-zinc-400">
+            <div className="rounded-[24px] bg-gradient-to-br from-[#f9e076] via-[#fef6d8] to-[#7ad4ff]/55 p-6 mb-5 text-[#1d1d1f]">
+              <div className="flex items-center justify-between mb-5">
+                <BrandLogo size={26} />
+                <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/80 text-[#1d1d1f]">
                   Verified Snapshot
                 </span>
               </div>
 
-              <div className="mb-5 relative">
-                <h4 className="text-lg font-semibold text-white">{currentUser?.name || "Developer"}</h4>
-                <p className="text-xs font-mono-num text-zinc-400 mt-1">
+              <div className="mb-5">
+                <h4 className="text-xl font-bold tracking-tight">{currentUser?.name || "Developer"}</h4>
+                <p className="text-xs font-mono-num text-[#424245] mt-1">
                   {handleParts.length ? handleParts.join(" · ") : "No platforms linked yet"}
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 relative">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {[
-                  { label: "Total Solved", val: statsSummary.totalSolved.toLocaleString() },
+                  { label: "Solved", val: statsSummary.totalSolved.toLocaleString() },
                   { label: "Contests", val: statsSummary.totalContests.toLocaleString() },
                   { label: "Streak", val: `${statsSummary.streak}d` },
                   { label: "Score", val: statsSummary.consistencyScore !== null ? `${statsSummary.consistencyScore}/100` : "—" }
                 ].map((stat) => (
-                  <div key={stat.label} className="rounded-lg border border-white/[0.08] bg-white/[0.03] p-3">
-                    <div className="text-[11px] text-zinc-500">{stat.label}</div>
-                    <div className="text-base font-semibold font-mono-num text-white mt-0.5">{stat.val}</div>
+                  <div key={stat.label} className="rounded-2xl bg-white/85 p-3">
+                    <div className="text-[10px] font-medium text-[#6e6e73]">{stat.label}</div>
+                    <div className="text-base font-bold font-mono-num text-[#1d1d1f] mt-0.5">{stat.val}</div>
                   </div>
                 ))}
               </div>
@@ -96,16 +95,16 @@ export function ShareModal() {
               <button
                 type="button"
                 onClick={() => setShareModalOpen(false)}
-                className="px-3.5 py-2 rounded-lg border border-white/10 text-xs font-medium text-zinc-300 hover:bg-white/[0.05]"
+                className="apple-btn-secondary px-4 py-2 text-xs"
               >
                 Close
               </button>
               <button
                 type="button"
                 onClick={copySummary}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition-colors"
+                className="apple-btn-primary px-5 py-2 text-xs"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? "Copied Summary" : "Copy Summary"}</span>
               </button>
             </div>

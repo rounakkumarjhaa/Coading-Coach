@@ -33,10 +33,18 @@ export function OverviewPage() {
     isSyncing,
     upcomingContests,
     dailyGoal,
+    currentUser,
     analytics
   } = useApp();
 
-  const { statsSummary, mergedActivity, weeklySeries, recentSubmissions, skillDistribution, coachAnalysis } = analytics;
+  const {
+    statsSummary,
+    mergedActivity,
+    weeklySeries,
+    recentSubmissions,
+    skillDistribution,
+    coachAnalysis
+  } = analytics;
   const { leetcode, codeforces, codechef, gfg, github } = platformsData;
   const hasHandles = Object.values(handles).some(Boolean);
 
@@ -87,26 +95,38 @@ export function OverviewPage() {
 
   return (
     <div className="space-y-6">
-      {/* Onboarding Empty State Banner when no data is synced yet */}
+      {/* Apple-style two-tone greeting */}
+      <div>
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em]">
+          <span className="text-[#1d1d1f]">
+            Welcome back{currentUser?.name ? `, ${currentUser.name.split(" ")[0]}` : ""}.
+          </span>{" "}
+          <span className="text-[#6e6e73]">Here&apos;s your coding pulse.</span>
+        </h2>
+      </div>
+
+      {/* Onboarding Banner when no data is synced yet */}
       {!statsSummary.hasAnyData && (
-        <div className="rc-surface rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-violet-500/20">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-mono-num uppercase tracking-wider text-violet-400">
+        <div className="rounded-[26px] bg-gradient-to-r from-[#f9e076] via-[#fcecb0] to-[#7ad4ff]/65 p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-[0_6px_24px_rgba(0,0,0,0.05)]">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1d1d1f]/70">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Workspace Ready</span>
             </div>
-            <h2 className="text-base font-semibold text-white">Connect your coding profiles to populate live analytics</h2>
-            <p className="text-xs text-zinc-400 max-w-xl">
+            <h3 className="text-lg font-bold text-[#1d1d1f]">
+              Connect your coding profiles to unlock live analytics.
+            </h3>
+            <p className="text-xs sm:text-sm text-[#1d1d1f]/75 max-w-xl">
               {hasHandles
                 ? "You have saved handles ready—click Sync All in the top bar to fetch live statistics."
-                : "Link your LeetCode, Codeforces, CodeChef, GeeksforGeeks, or GitHub handles, or load a sample developer profile to explore live APIs."}
+                : "Link LeetCode, Codeforces, CodeChef, GeeksforGeeks, or GitHub—or load a sample developer profile right now."}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab("platforms")}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition-colors"
+              className="apple-btn-dark px-5 py-2.5 text-xs"
             >
               <Link2 className="w-3.5 h-3.5" />
               <span>Connect Platforms</span>
@@ -115,10 +135,10 @@ export function OverviewPage() {
               type="button"
               disabled={isSyncing}
               onClick={loadSampleProfile}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-white/12 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-zinc-200 transition-colors"
+              className="apple-btn-secondary px-5 py-2.5 text-xs"
             >
-              <Zap className="w-3.5 h-3.5 text-violet-400" />
-              <span>Load Sample Handles</span>
+              <Zap className="w-3.5 h-3.5 text-[#0071e3]" />
+              <span>Load Sample Profile</span>
             </button>
           </div>
         </div>
@@ -126,40 +146,46 @@ export function OverviewPage() {
 
       {/* Top KPI Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="rc-surface rc-surface-hover rounded-xl p-5">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span>Total Problems Solved</span>
-            <Target className="w-4 h-4 text-violet-400" />
+        <div className="apple-card apple-card-hover p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#6e6e73]">
+            <span>Total Solved</span>
+            <span className="w-8 h-8 rounded-full bg-[#f3e8ff] text-[#6d28d9] flex items-center justify-center">
+              <Target className="w-4 h-4" />
+            </span>
           </div>
-          <div className="text-2xl font-bold font-mono-num text-white mt-2.5">
+          <div className="text-3xl font-bold font-mono-num text-[#1d1d1f] mt-3">
             {statsSummary.hasAnyData ? statsSummary.totalSolved.toLocaleString() : "—"}
           </div>
-          <div className="text-[11px] text-zinc-500 mt-1">
+          <div className="text-[11px] text-[#86868b] mt-1">
             LC {leetcode?.totalSolved || 0} · CF {codeforces?.problemsSolvedFromFetchedSubmissions || 0} · CC {codechef?.totalSolved || 0} · GFG {gfg?.totalSolved || 0}
           </div>
         </div>
 
-        <div className="rc-surface rc-surface-hover rounded-xl p-5">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span>Current Coding Streak</span>
-            <Flame className="w-4 h-4 text-amber-400" />
+        <div className="apple-card apple-card-hover p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#6e6e73]">
+            <span>Current Streak</span>
+            <span className="w-8 h-8 rounded-full bg-[#fef3c7] text-[#b45309] flex items-center justify-center">
+              <Flame className="w-4 h-4" />
+            </span>
           </div>
-          <div className="text-2xl font-bold font-mono-num text-white mt-2.5">
-            {statsSummary.hasAnyData ? `${statsSummary.streak} days` : "—"}
+          <div className="text-3xl font-bold font-mono-num text-[#1d1d1f] mt-3">
+            {statsSummary.hasAnyData ? `${statsSummary.streak}d` : "—"}
           </div>
-          <div className="text-[11px] text-zinc-500 mt-1">
+          <div className="text-[11px] text-[#86868b] mt-1">
             {statsSummary.hasAnyData
               ? `Best ${statsSummary.maxStreak}d · ${statsSummary.activeDays} active days`
               : "Merged across connected platforms"}
           </div>
         </div>
 
-        <div className="rc-surface rc-surface-hover rounded-xl p-5">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span>Contest Standing</span>
-            <Trophy className="w-4 h-4 text-blue-400" />
+        <div className="apple-card apple-card-hover p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#6e6e73]">
+            <span>Contest Rating</span>
+            <span className="w-8 h-8 rounded-full bg-[#e0f2fe] text-[#0369a1] flex items-center justify-center">
+              <Trophy className="w-4 h-4" />
+            </span>
           </div>
-          <div className="text-2xl font-bold font-mono-num text-white mt-2.5">
+          <div className="text-3xl font-bold font-mono-num text-[#1d1d1f] mt-3">
             {codeforces?.rating
               ? codeforces.rating.toLocaleString()
               : leetcode?.contestRating
@@ -168,141 +194,152 @@ export function OverviewPage() {
               ? codechef.rating.toLocaleString()
               : "—"}
           </div>
-          <div className="text-[11px] text-zinc-500 mt-1">
-            {statsSummary.totalContests} rated contest{statsSummary.totalContests === 1 ? "" : "s"} participated
+          <div className="text-[11px] text-[#86868b] mt-1">
+            {statsSummary.totalContests} rated contest{statsSummary.totalContests === 1 ? "" : "s"}
           </div>
         </div>
 
-        <div className="rc-surface rc-surface-hover rounded-xl p-5">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span>Consistency & Daily Goal</span>
-            <Zap className="w-4 h-4 text-emerald-400" />
-          </div>
-          <div className="flex items-baseline justify-between mt-2.5">
-            <div className="text-2xl font-bold font-mono-num text-white">
-              {statsSummary.consistencyScore !== null ? `${statsSummary.consistencyScore}/100` : "—"}
-            </div>
-            <span className="text-[11px] font-mono-num text-zinc-400">
-              Today: {statsSummary.todaySubmissions}/{dailyGoal}
+        <div className="apple-card apple-card-hover p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#6e6e73]">
+            <span>Consistency</span>
+            <span className="w-8 h-8 rounded-full bg-[#e8f8ee] text-[#0d6832] flex items-center justify-center">
+              <Zap className="w-4 h-4" />
             </span>
           </div>
-          <div className="w-full h-1.5 rounded-full bg-white/[0.06] mt-2 overflow-hidden">
+          <div className="flex items-baseline justify-between mt-3">
+            <div className="text-3xl font-bold font-mono-num text-[#1d1d1f]">
+              {statsSummary.consistencyScore !== null ? `${statsSummary.consistencyScore}` : "—"}
+              {statsSummary.consistencyScore !== null && (
+                <span className="text-base font-medium text-[#86868b]">/100</span>
+              )}
+            </div>
+            <span className="text-[11px] font-mono-num text-[#6e6e73]">
+              Today {statsSummary.todaySubmissions}/{dailyGoal}
+            </span>
+          </div>
+          <div className="w-full h-2 rounded-full bg-[#f0f0f3] mt-2.5 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-green-400 transition-all duration-500"
+              className="h-full rounded-full bg-[#34c759] transition-all duration-500"
               style={{ width: `${goalPct}%` }}
             />
           </div>
         </div>
       </div>
 
-      {/* Weekly Progress Chart + Platform Summary */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-        <div className="xl:col-span-7 rc-surface rounded-xl p-5">
+      {/* Weekly Chart + Platform Breakdown */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div className="xl:col-span-7 apple-card p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-sm font-semibold text-white">Weekly Coding Velocity</h3>
-              <p className="text-xs text-zinc-500">Submissions & commits over the past 7 days</p>
+              <h3 className="text-base font-bold text-[#1d1d1f]">Weekly Coding Velocity</h3>
+              <p className="text-xs text-[#6e6e73]">Submissions &amp; commits over the past 7 days</p>
             </div>
             <button
               type="button"
               onClick={() => setActiveTab("analytics")}
-              className="text-xs text-violet-400 hover:text-violet-300 inline-flex items-center gap-1"
+              className="text-xs font-semibold text-[#0071e3] hover:underline inline-flex items-center gap-1"
             >
-              <span>Full Analytics</span>
+              <span>Analytics</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="h-56 w-full">
+          <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={weeklySeries} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
                 <defs>
-                  <linearGradient id="velGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#34d399" stopOpacity={0.38} />
-                    <stop offset="100%" stopColor="#34d399" stopOpacity={0.0} />
+                  <linearGradient id="appleBlueGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#0071e3" stopOpacity={0.28} />
+                    <stop offset="100%" stopColor="#0071e3" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                <XAxis dataKey="label" stroke="#6b7280" fontSize={11} tickLine={false} axisLine={false} />
-                <YAxis stroke="#6b7280" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" vertical={false} />
+                <XAxis dataKey="label" stroke="#86868b" fontSize={11} tickLine={false} axisLine={false} />
+                <YAxis stroke="#86868b" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#0e1015",
-                    borderColor: "rgba(255,255,255,0.12)",
-                    borderRadius: "8px",
+                    backgroundColor: "#ffffff",
+                    borderColor: "rgba(0,0,0,0.08)",
+                    borderRadius: "14px",
                     fontSize: "12px",
-                    color: "#f4f5f7"
+                    color: "#1d1d1f",
+                    boxShadow: "0 10px 30px rgba(0,0,0,0.1)"
                   }}
                 />
                 <Area
                   type="monotone"
                   dataKey="submissions"
-                  stroke="#34d399"
-                  strokeWidth={2}
-                  fill="url(#velGrad)"
+                  stroke="#0071e3"
+                  strokeWidth={2.5}
+                  fill="url(#appleBlueGrad)"
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="xl:col-span-5 rc-surface rounded-xl p-5 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-3.5">
-              <h3 className="text-sm font-semibold text-white">Platform Breakdown</h3>
+        <div className="xl:col-span-5 apple-card p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-base font-bold text-[#1d1d1f]">Platforms</h3>
+            <button
+              type="button"
+              onClick={() => setActiveTab("platforms")}
+              className="text-xs font-semibold text-[#0071e3] hover:underline inline-flex items-center gap-1"
+            >
+              <span>Manage</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <div className="space-y-2.5">
+            {platformSummaryList.map((p) => (
               <button
                 type="button"
+                key={p.key}
                 onClick={() => setActiveTab("platforms")}
-                className="text-xs text-zinc-400 hover:text-white inline-flex items-center gap-1"
+                className="w-full text-left flex items-center justify-between p-3 rounded-2xl bg-[#f5f5f7] hover:bg-[#ebebef] transition-colors"
               >
-                <span>Manage</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-            <div className="space-y-2">
-              {platformSummaryList.map((p) => (
-                <div
-                  key={p.key}
-                  onClick={() => setActiveTab("platforms")}
-                  className="flex items-center justify-between p-2.5 rounded-lg border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.05] cursor-pointer transition-colors"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-md bg-white/[0.04] border border-white/[0.08] flex items-center justify-center shrink-0">
-                      <PlatformIcon platform={p.key} size={15} />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-medium text-white flex items-center gap-2">
-                        <span>{p.name}</span>
-                        {p.handle && <span className="font-mono-num text-[11px] text-zinc-500 truncate">@{p.handle}</span>}
-                      </div>
-                      <div className="text-[11px] text-zinc-500 truncate">{p.secondary}</div>
-                    </div>
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-white shadow-sm flex items-center justify-center shrink-0">
+                    <PlatformIcon platform={p.key} size={18} />
                   </div>
-                  <div className="text-right shrink-0">
-                    <div className={`text-xs font-mono-num ${p.connected ? "text-zinc-200" : "text-zinc-600"}`}>
-                      {p.primary}
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-[#1d1d1f] flex items-center gap-1.5">
+                      <span>{p.name}</span>
+                      {p.handle && (
+                        <span className="font-mono-num text-[11px] text-[#86868b] truncate">
+                          @{p.handle}
+                        </span>
+                      )}
                     </div>
+                    <div className="text-[11px] text-[#6e6e73] truncate">{p.secondary}</div>
                   </div>
                 </div>
-              ))}
-            </div>
+                <span
+                  className={`text-xs font-mono-num font-semibold shrink-0 ${
+                    p.connected ? "text-[#1d1d1f]" : "text-[#86868b]"
+                  }`}
+                >
+                  {p.primary}
+                </span>
+              </button>
+            ))}
           </div>
         </div>
       </div>
 
       {/* Heatmap */}
-      <div className="rc-surface rounded-xl p-5">
+      <div className="apple-card p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <h3 className="text-sm font-semibold text-white">365-Day Coding Activity Heatmap</h3>
-            <p className="text-xs text-zinc-500">
-              {statsSummary.totalSubmissions.toLocaleString()} total submissions & contributions aggregated
+            <h3 className="text-base font-bold text-[#1d1d1f]">365-Day Coding Activity</h3>
+            <p className="text-xs text-[#6e6e73]">
+              {statsSummary.totalSubmissions.toLocaleString()} total submissions &amp; contributions aggregated
             </p>
           </div>
           <button
             type="button"
             onClick={() => setActiveTab("activity")}
-            className="text-xs text-violet-400 hover:text-violet-300 inline-flex items-center gap-1"
+            className="text-xs font-semibold text-[#0071e3] hover:underline inline-flex items-center gap-1"
           >
             <span>Activity Log</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -311,64 +348,63 @@ export function OverviewPage() {
         <Heatmap activity={mergedActivity} />
       </div>
 
-      {/* Bottom Grid: AI Suggestions + Skill Distribution + Recent Submissions + Contests */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* AI Suggestions & Skill Distribution */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="rc-surface rounded-xl p-5">
+      {/* Bottom Row: AI Suggestions + Skill Distribution + Recent + Contests */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-5 space-y-5">
+          <div className="rounded-[26px] bg-[#4a0057] text-white p-6 shadow-[0_10px_30px_rgba(74,0,87,0.18)]">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-violet-400" />
-                <h3 className="text-sm font-semibold text-white">AI Coach Suggestions</h3>
+                <Sparkles className="w-4 h-4 text-[#f9e076]" />
+                <h3 className="text-sm font-bold">AI Coach Suggestions</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveTab("coach")}
-                className="text-xs text-violet-400 hover:text-violet-300"
+                className="text-xs font-semibold text-purple-200 hover:text-white"
               >
                 Open Coach →
               </button>
             </div>
             {!coachAnalysis.hasData ? (
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-purple-100/80 leading-relaxed">
                 Connect at least one platform to generate data-grounded topic diagnostics and daily practice targets.
               </p>
             ) : (
               <div className="space-y-2.5">
                 {coachAnalysis.insights.slice(0, 3).map((ins) => (
-                  <div key={ins.title} className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-3">
-                    <div className="flex items-center justify-between text-xs font-medium text-white">
+                  <div key={ins.title} className="rounded-2xl bg-white/10 p-3.5">
+                    <div className="flex items-center justify-between text-xs font-semibold">
                       <span>{ins.title}</span>
-                      <span className="font-mono-num text-[11px] text-violet-300">{ins.metric}</span>
+                      <span className="font-mono-num text-[11px] text-[#f9e076]">{ins.metric}</span>
                     </div>
-                    <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">{ins.detail}</p>
+                    <p className="text-[11px] text-purple-100/80 mt-1 leading-relaxed">{ins.detail}</p>
                   </div>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="rc-surface rounded-xl p-5">
+          <div className="apple-card p-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-semibold text-white">Skill Distribution</h3>
-              <span className="text-[11px] font-mono-num text-zinc-500">Top Topics</span>
+              <h3 className="text-sm font-bold text-[#1d1d1f]">Skill Distribution</h3>
+              <span className="text-[11px] font-mono-num text-[#86868b]">Top Topics</span>
             </div>
             {!skillDistribution.length ? (
-              <p className="text-xs text-zinc-500">Sync LeetCode or Codeforces to inspect topic distribution.</p>
+              <p className="text-xs text-[#86868b]">Sync LeetCode or Codeforces to inspect topic distribution.</p>
             ) : (
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {skillDistribution.slice(0, 5).map((s) => {
                   const maxVal = skillDistribution[0]?.solved || 1;
                   const pct = Math.round((s.solved / maxVal) * 100);
                   return (
                     <div key={s.topic} className="space-y-1">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-zinc-300">{s.topic}</span>
-                        <span className="font-mono-num text-zinc-400">{s.solved}</span>
+                        <span className="font-medium text-[#1d1d1f]">{s.topic}</span>
+                        <span className="font-mono-num text-[#6e6e73]">{s.solved}</span>
                       </div>
-                      <div className="h-1.5 rounded-full bg-white/[0.05] overflow-hidden">
+                      <div className="h-2 rounded-full bg-[#f0f0f3] overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-violet-500 to-blue-400"
+                          className="h-full rounded-full bg-[#0071e3]"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -380,51 +416,50 @@ export function OverviewPage() {
           </div>
         </div>
 
-        {/* Recent Submissions & Upcoming Contests */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="rc-surface rounded-xl p-5">
+        <div className="lg:col-span-7 space-y-5">
+          <div className="apple-card p-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-semibold text-white">Recent Submissions</h3>
+              <h3 className="text-sm font-bold text-[#1d1d1f]">Recent Submissions</h3>
               <button
                 type="button"
                 onClick={() => setActiveTab("activity")}
-                className="text-xs text-zinc-400 hover:text-white"
+                className="text-xs font-semibold text-[#0071e3] hover:underline"
               >
                 View All →
               </button>
             </div>
             {!recentSubmissions.length ? (
-              <p className="text-xs text-zinc-500 py-4">
+              <p className="text-xs text-[#86868b] py-4">
                 No recent submissions loaded yet. Sync LeetCode, Codeforces, or GeeksforGeeks to view your feed.
               </p>
             ) : (
-              <div className="divide-y divide-white/[0.06]">
+              <div className="divide-y divide-black/[0.06]">
                 {recentSubmissions.slice(0, 5).map((sub) => (
-                  <div key={sub.id} className="py-2.5 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
+                  <div key={sub.id} className="py-3 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
                       <PlatformIcon
                         platform={sub.platformCode === "LC" ? "leetcode" : sub.platformCode === "CF" ? "codeforces" : "gfg"}
-                        size={15}
+                        size={16}
                       />
                       <div className="min-w-0">
                         <a
                           href={sub.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-xs font-medium text-zinc-200 hover:text-white truncate block"
+                          className="text-xs font-semibold text-[#1d1d1f] hover:text-[#0071e3] truncate block"
                         >
                           {sub.title}
                         </a>
-                        <div className="text-[11px] text-zinc-500">
+                        <div className="text-[11px] text-[#86868b]">
                           {sub.platform} · {sub.meta}
                         </div>
                       </div>
                     </div>
                     <span
-                      className={`text-[11px] font-mono-num px-2 py-0.5 rounded border shrink-0 ${
+                      className={`text-[11px] font-mono-num px-2.5 py-0.5 rounded-full font-medium shrink-0 ${
                         sub.verdict === "Accepted" || sub.verdict === "Solved"
-                          ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-300"
-                          : "bg-zinc-500/10 border-white/10 text-zinc-400"
+                          ? "bg-[#e8f8ee] text-[#0d6832]"
+                          : "bg-[#f5f5f7] text-[#6e6e73]"
                       }`}
                     >
                       {sub.verdict}
@@ -435,18 +470,18 @@ export function OverviewPage() {
             )}
           </div>
 
-          <div className="rc-surface rounded-xl p-5">
+          <div className="apple-card p-6">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-blue-400" />
-                <h3 className="text-sm font-semibold text-white">Upcoming Contests</h3>
+                <Calendar className="w-4 h-4 text-[#0071e3]" />
+                <h3 className="text-sm font-bold text-[#1d1d1f]">Upcoming Contests</h3>
               </div>
-              <span className="text-[11px] font-mono-num text-zinc-500">Live Schedule</span>
+              <span className="text-[11px] font-mono-num text-[#86868b]">Live Schedule</span>
             </div>
             {!upcomingContests.length ? (
-              <p className="text-xs text-zinc-500">No upcoming contests available right now.</p>
+              <p className="text-xs text-[#86868b]">No upcoming contests available right now.</p>
             ) : (
-              <div className="grid sm:grid-cols-2 gap-2.5">
+              <div className="grid sm:grid-cols-2 gap-3">
                 {upcomingContests.slice(0, 4).map((c) => {
                   const diffHrs = Math.max(0, Math.floor((new Date(c.startTime).getTime() - Date.now()) / 3600000));
                   const days = Math.floor(diffHrs / 24);
@@ -457,18 +492,25 @@ export function OverviewPage() {
                       href={c.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-lg border border-white/[0.07] bg-white/[0.02] hover:bg-white/[0.05] p-3 transition-colors block"
+                      className="rounded-2xl bg-[#f5f5f7] hover:bg-[#ebebef] p-4 transition-colors block"
                     >
                       <div className="flex items-center justify-between text-[11px] mb-1.5">
-                        <span className="font-mono-num text-zinc-300">{c.platform}</span>
-                        <span className="font-mono-num text-violet-300 inline-flex items-center gap-1">
+                        <span className="font-semibold text-[#1d1d1f]">{c.platform}</span>
+                        <span className="font-mono-num text-[#0071e3] inline-flex items-center gap-1 font-medium">
                           <Clock className="w-3 h-3" />
                           {days > 0 ? `${days}d ${hrs}h` : `${hrs}h`}
                         </span>
                       </div>
-                      <div className="text-xs font-medium text-white truncate">{c.name}</div>
-                      <div className="text-[11px] text-zinc-500 mt-1 flex items-center justify-between">
-                        <span>{new Date(c.startTime).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
+                      <div className="text-xs font-semibold text-[#1d1d1f] truncate">{c.name}</div>
+                      <div className="text-[11px] text-[#6e6e73] mt-1 flex items-center justify-between">
+                        <span>
+                          {new Date(c.startTime).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit"
+                          })}
+                        </span>
                         <ExternalLink className="w-3 h-3" />
                       </div>
                     </a>

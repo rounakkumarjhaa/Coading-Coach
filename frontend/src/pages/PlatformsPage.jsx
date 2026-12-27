@@ -40,8 +40,8 @@ export function PlatformsPage() {
   const renderPlatformStats = (key, data) => {
     if (!data) {
       return (
-        <div className="rounded-lg border border-dashed border-white/[0.08] bg-white/[0.01] p-4 text-center text-xs text-zinc-500">
-          Enter your {PLATFORM_META[key].name} username above and sync to inspect live stats.
+        <div className="rounded-2xl border border-dashed border-black/10 bg-[#f5f5f7] p-4 text-center text-xs text-[#6e6e73]">
+          Enter your {PLATFORM_META[key].name} username and sync to load live stats.
         </div>
       );
     }
@@ -50,34 +50,34 @@ export function PlatformsPage() {
       return (
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] p-3">
-              <div className="text-[11px] text-zinc-500">Problems Solved</div>
-              <div className="text-lg font-bold font-mono-num text-white mt-0.5">{data.totalSolved.toLocaleString()}</div>
+            <div className="rounded-2xl bg-[#f5f5f7] p-3">
+              <div className="text-[11px] text-[#6e6e73]">Solved</div>
+              <div className="text-xl font-bold font-mono-num text-[#1d1d1f] mt-0.5">{data.totalSolved.toLocaleString()}</div>
             </div>
-            <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] p-3">
-              <div className="text-[11px] text-zinc-500">Contest Rating</div>
-              <div className="text-lg font-bold font-mono-num text-white mt-0.5">
+            <div className="rounded-2xl bg-[#f5f5f7] p-3">
+              <div className="text-[11px] text-[#6e6e73]">Rating</div>
+              <div className="text-xl font-bold font-mono-num text-[#1d1d1f] mt-0.5">
                 {data.contestRating ? Math.round(data.contestRating).toLocaleString() : "Unrated"}
               </div>
             </div>
           </div>
           <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-md bg-emerald-500/10 border border-emerald-500/20 py-1.5 px-2">
-              <div className="text-[10px] text-emerald-300">Easy</div>
-              <div className="text-xs font-mono-num font-semibold text-white">{data.easy}</div>
+            <div className="rounded-xl bg-[#e8f8ee] py-1.5 px-2">
+              <div className="text-[10px] font-medium text-[#0d6832]">Easy</div>
+              <div className="text-xs font-mono-num font-bold text-[#1d1d1f]">{data.easy}</div>
             </div>
-            <div className="rounded-md bg-amber-500/10 border border-amber-500/20 py-1.5 px-2">
-              <div className="text-[10px] text-amber-300">Medium</div>
-              <div className="text-xs font-mono-num font-semibold text-white">{data.medium}</div>
+            <div className="rounded-xl bg-[#fef3c7] py-1.5 px-2">
+              <div className="text-[10px] font-medium text-[#b45309]">Medium</div>
+              <div className="text-xs font-mono-num font-bold text-[#1d1d1f]">{data.medium}</div>
             </div>
-            <div className="rounded-md bg-rose-500/10 border border-rose-500/20 py-1.5 px-2">
-              <div className="text-[10px] text-rose-300">Hard</div>
-              <div className="text-xs font-mono-num font-semibold text-white">{data.hard}</div>
+            <div className="rounded-xl bg-[#fee2e2] py-1.5 px-2">
+              <div className="text-[10px] font-medium text-[#b91c1c]">Hard</div>
+              <div className="text-xs font-mono-num font-bold text-[#1d1d1f]">{data.hard}</div>
             </div>
           </div>
-          <div className="flex items-center justify-between text-[11px] text-zinc-400 pt-1">
-            <span>Contests: <strong className="font-mono-num text-zinc-200">{data.contestsParticipated || 0}</strong></span>
-            <span>Global Rank: <strong className="font-mono-num text-zinc-200">{data.globalRanking ? `#${data.globalRanking.toLocaleString()}` : "—"}</strong></span>
+          <div className="flex items-center justify-between text-[11px] text-[#6e6e73]">
+            <span>Contests: <strong className="font-mono-num text-[#1d1d1f]">{data.contestsParticipated || 0}</strong></span>
+            <span>Global: <strong className="font-mono-num text-[#1d1d1f]">{data.globalRanking ? `#${data.globalRanking.toLocaleString()}` : "—"}</strong></span>
           </div>
         </div>
       );
@@ -87,31 +87,31 @@ export function PlatformsPage() {
       return (
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] p-3">
-              <div className="text-[11px] text-zinc-500">Current Rating</div>
-              <div className="text-lg font-bold font-mono-num text-white mt-0.5">{(data.rating || 0).toLocaleString()}</div>
+            <div className="rounded-2xl bg-[#f5f5f7] p-3">
+              <div className="text-[11px] text-[#6e6e73]">Rating</div>
+              <div className="text-xl font-bold font-mono-num text-[#1d1d1f] mt-0.5">{(data.rating || 0).toLocaleString()}</div>
             </div>
-            <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] p-3">
-              <div className="text-[11px] text-zinc-500">Unique Solved</div>
-              <div className="text-lg font-bold font-mono-num text-white mt-0.5">{(data.problemsSolvedFromFetchedSubmissions || 0).toLocaleString()}</div>
+            <div className="rounded-2xl bg-[#f5f5f7] p-3">
+              <div className="text-[11px] text-[#6e6e73]">Solved</div>
+              <div className="text-xl font-bold font-mono-num text-[#1d1d1f] mt-0.5">{(data.problemsSolvedFromFetchedSubmissions || 0).toLocaleString()}</div>
             </div>
           </div>
           <div className="grid grid-cols-3 gap-2 text-[11px]">
-            <div className="rounded-md bg-white/[0.025] border border-white/[0.06] p-2">
-              <div className="text-zinc-500">Rank</div>
-              <div className="font-medium text-blue-300 capitalize truncate">{data.rank || "unrated"}</div>
+            <div className="rounded-xl bg-[#e0f2fe] p-2">
+              <div className="text-[#0369a1]">Rank</div>
+              <div className="font-semibold text-[#1d1d1f] capitalize truncate">{data.rank || "unrated"}</div>
             </div>
-            <div className="rounded-md bg-white/[0.025] border border-white/[0.06] p-2">
-              <div className="text-zinc-500">Peak</div>
-              <div className="font-mono-num text-zinc-200">{data.maxRating || 0}</div>
+            <div className="rounded-xl bg-[#f5f5f7] p-2">
+              <div className="text-[#6e6e73]">Peak</div>
+              <div className="font-mono-num font-semibold text-[#1d1d1f]">{data.maxRating || 0}</div>
             </div>
-            <div className="rounded-md bg-white/[0.025] border border-white/[0.06] p-2">
-              <div className="text-zinc-500">Best Rank</div>
-              <div className="font-mono-num text-zinc-200">{data.bestRank ? `#${data.bestRank}` : "—"}</div>
+            <div className="rounded-xl bg-[#f5f5f7] p-2">
+              <div className="text-[#6e6e73]">Best</div>
+              <div className="font-mono-num font-semibold text-[#1d1d1f]">{data.bestRank ? `#${data.bestRank}` : "—"}</div>
             </div>
           </div>
-          <div className="text-[11px] text-zinc-400">
-            Contests Participated: <strong className="font-mono-num text-zinc-200">{data.contestsParticipated || 0}</strong>
+          <div className="text-[11px] text-[#6e6e73]">
+            Contests Participated: <strong className="font-mono-num text-[#1d1d1f]">{data.contestsParticipated || 0}</strong>
           </div>
         </div>
       );
@@ -121,34 +121,34 @@ export function PlatformsPage() {
       return (
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] p-3">
-              <div className="text-[11px] text-zinc-500">Rating & Tier</div>
-              <div className="text-lg font-bold font-mono-num text-white mt-0.5">
-                {data.rating || 0} <span className="text-xs text-violet-300">{data.stars ? `${data.stars}★` : ""}</span>
+            <div className="rounded-2xl bg-[#f5f5f7] p-3">
+              <div className="text-[11px] text-[#6e6e73]">Rating</div>
+              <div className="text-xl font-bold font-mono-num text-[#1d1d1f] mt-0.5">
+                {data.rating || 0} <span className="text-xs text-[#4a0057]">{data.stars ? `${data.stars}★` : ""}</span>
               </div>
             </div>
-            <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] p-3">
-              <div className="text-[11px] text-zinc-500">Problems Solved</div>
-              <div className="text-lg font-bold font-mono-num text-white mt-0.5">{(data.totalSolved || 0).toLocaleString()}</div>
+            <div className="rounded-2xl bg-[#f5f5f7] p-3">
+              <div className="text-[11px] text-[#6e6e73]">Solved</div>
+              <div className="text-xl font-bold font-mono-num text-[#1d1d1f] mt-0.5">{(data.totalSolved || 0).toLocaleString()}</div>
             </div>
           </div>
           <div className="grid grid-cols-3 gap-2 text-[11px]">
-            <div className="rounded-md bg-white/[0.025] border border-white/[0.06] p-2">
-              <div className="text-zinc-500">Division</div>
-              <div className="font-mono-num text-zinc-200">{data.division || "—"}</div>
+            <div className="rounded-xl bg-[#f3e8ff] p-2">
+              <div className="text-[#6d28d9]">Division</div>
+              <div className="font-mono-num font-semibold text-[#1d1d1f]">{data.division || "—"}</div>
             </div>
-            <div className="rounded-md bg-white/[0.025] border border-white/[0.06] p-2">
-              <div className="text-zinc-500">Global</div>
-              <div className="font-mono-num text-zinc-200">{data.globalRank || "—"}</div>
+            <div className="rounded-xl bg-[#f5f5f7] p-2">
+              <div className="text-[#6e6e73]">Global</div>
+              <div className="font-mono-num font-semibold text-[#1d1d1f]">{data.globalRank || "—"}</div>
             </div>
-            <div className="rounded-md bg-white/[0.025] border border-white/[0.06] p-2">
-              <div className="text-zinc-500">Peak</div>
-              <div className="font-mono-num text-zinc-200">{data.highestRating || data.rating || 0}</div>
+            <div className="rounded-xl bg-[#f5f5f7] p-2">
+              <div className="text-[#6e6e73]">Peak</div>
+              <div className="font-mono-num font-semibold text-[#1d1d1f]">{data.highestRating || data.rating || 0}</div>
             </div>
           </div>
-          <div className="text-[11px] text-zinc-400">
-            Contests: <strong className="font-mono-num text-zinc-200">{data.contestsParticipated || 0}</strong> · Best Rank:{" "}
-            <strong className="font-mono-num text-zinc-200">{data.bestRank ? `#${data.bestRank}` : "—"}</strong>
+          <div className="text-[11px] text-[#6e6e73]">
+            Contests: <strong className="font-mono-num text-[#1d1d1f]">{data.contestsParticipated || 0}</strong> · Best:{" "}
+            <strong className="font-mono-num text-[#1d1d1f]">{data.bestRank ? `#${data.bestRank}` : "—"}</strong>
           </div>
         </div>
       );
@@ -158,32 +158,32 @@ export function PlatformsPage() {
       return (
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] p-3">
-              <div className="text-[11px] text-zinc-500">Problems Solved</div>
-              <div className="text-lg font-bold font-mono-num text-white mt-0.5">{(data.totalSolved || 0).toLocaleString()}</div>
+            <div className="rounded-2xl bg-[#f5f5f7] p-3">
+              <div className="text-[11px] text-[#6e6e73]">Solved</div>
+              <div className="text-xl font-bold font-mono-num text-[#1d1d1f] mt-0.5">{(data.totalSolved || 0).toLocaleString()}</div>
             </div>
-            <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] p-3">
-              <div className="text-[11px] text-zinc-500">Coding Score</div>
-              <div className="text-lg font-bold font-mono-num text-white mt-0.5">{(data.codingScore || 0).toLocaleString()}</div>
+            <div className="rounded-2xl bg-[#f5f5f7] p-3">
+              <div className="text-[11px] text-[#6e6e73]">Score</div>
+              <div className="text-xl font-bold font-mono-num text-[#1d1d1f] mt-0.5">{(data.codingScore || 0).toLocaleString()}</div>
             </div>
           </div>
           <div className="grid grid-cols-3 gap-2 text-[11px]">
-            <div className="rounded-md bg-white/[0.025] border border-white/[0.06] p-2">
-              <div className="text-zinc-500">POD Streak</div>
-              <div className="font-mono-num text-emerald-300">{data.currentStreak || 0}d</div>
+            <div className="rounded-xl bg-[#e8f8ee] p-2">
+              <div className="text-[#0d6832]">Streak</div>
+              <div className="font-mono-num font-semibold text-[#1d1d1f]">{data.currentStreak || 0}d</div>
             </div>
-            <div className="rounded-md bg-white/[0.025] border border-white/[0.06] p-2">
-              <div className="text-zinc-500">Longest</div>
-              <div className="font-mono-num text-zinc-200">{data.longestStreak || 0}d</div>
+            <div className="rounded-xl bg-[#f5f5f7] p-2">
+              <div className="text-[#6e6e73]">Longest</div>
+              <div className="font-mono-num font-semibold text-[#1d1d1f]">{data.longestStreak || 0}d</div>
             </div>
-            <div className="rounded-md bg-white/[0.025] border border-white/[0.06] p-2">
-              <div className="text-zinc-500">Monthly</div>
-              <div className="font-mono-num text-zinc-200">{data.monthlyScore || 0}</div>
+            <div className="rounded-xl bg-[#f5f5f7] p-2">
+              <div className="text-[#6e6e73]">Monthly</div>
+              <div className="font-mono-num font-semibold text-[#1d1d1f]">{data.monthlyScore || 0}</div>
             </div>
           </div>
           {data.instituteName && (
-            <div className="text-[11px] text-zinc-400 truncate">
-              Institute: <span className="text-zinc-200">{data.instituteName}</span> {data.instituteRank ? `(#${data.instituteRank})` : ""}
+            <div className="text-[11px] text-[#6e6e73] truncate">
+              Institute: <span className="text-[#1d1d1f] font-medium">{data.instituteName}</span> {data.instituteRank ? `(#${data.instituteRank})` : ""}
             </div>
           )}
         </div>
@@ -194,29 +194,29 @@ export function PlatformsPage() {
       return (
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] p-3">
-              <div className="text-[11px] text-zinc-500">Total Stars</div>
-              <div className="text-lg font-bold font-mono-num text-white mt-0.5">{(data.totalStars || 0).toLocaleString()}</div>
+            <div className="rounded-2xl bg-[#f5f5f7] p-3">
+              <div className="text-[11px] text-[#6e6e73]">Stars</div>
+              <div className="text-xl font-bold font-mono-num text-[#1d1d1f] mt-0.5">{(data.totalStars || 0).toLocaleString()}</div>
             </div>
-            <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] p-3">
-              <div className="text-[11px] text-zinc-500">Public Repos</div>
-              <div className="text-lg font-bold font-mono-num text-white mt-0.5">{(data.publicRepos || 0).toLocaleString()}</div>
+            <div className="rounded-2xl bg-[#f5f5f7] p-3">
+              <div className="text-[11px] text-[#6e6e73]">Repos</div>
+              <div className="text-xl font-bold font-mono-num text-[#1d1d1f] mt-0.5">{(data.publicRepos || 0).toLocaleString()}</div>
             </div>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {data.topLanguages?.length ? (
               data.topLanguages.slice(0, 4).map((l) => (
-                <span key={l.name} className="text-[11px] px-2 py-0.5 rounded bg-white/[0.05] border border-white/[0.08] text-zinc-300">
+                <span key={l.name} className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#f5f5f7] text-[#1d1d1f] font-medium">
                   {l.name}
                 </span>
               ))
             ) : (
-              <span className="text-[11px] text-zinc-500">No language tags available</span>
+              <span className="text-[11px] text-[#86868b]">No language tags available</span>
             )}
           </div>
-          <div className="text-[11px] text-zinc-400">
-            Followers: <strong className="font-mono-num text-zinc-200">{(data.followers || 0).toLocaleString()}</strong> · Forks:{" "}
-            <strong className="font-mono-num text-zinc-200">{(data.totalForks || 0).toLocaleString()}</strong>
+          <div className="text-[11px] text-[#6e6e73]">
+            Followers: <strong className="font-mono-num text-[#1d1d1f]">{(data.followers || 0).toLocaleString()}</strong> · Forks:{" "}
+            <strong className="font-mono-num text-[#1d1d1f]">{(data.totalForks || 0).toLocaleString()}</strong>
           </div>
         </div>
       );
@@ -229,9 +229,9 @@ export function PlatformsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold text-white tracking-tight">Connected Coding Platforms</h2>
-          <p className="text-xs text-zinc-400 mt-1">
-            Paste any username or profile URL—handles auto-extract and persist locally across sessions.
+          <h2 className="text-2xl font-bold tracking-tight text-[#1d1d1f]">Connected Platforms</h2>
+          <p className="text-sm text-[#6e6e73] mt-1">
+            Paste any username or profile URL—handles auto-sync to your Supabase database when signed in.
           </p>
         </div>
 
@@ -240,34 +240,32 @@ export function PlatformsPage() {
             type="button"
             disabled={isSyncing}
             onClick={loadSampleProfile}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] text-xs font-medium text-zinc-200 transition-colors"
+            className="apple-btn-secondary px-4 py-2 text-xs"
           >
-            <Zap className="w-3.5 h-3.5 text-violet-400" />
+            <Zap className="w-3.5 h-3.5 text-[#0071e3]" />
             <span>Load Sample</span>
           </button>
-
           <button
             type="button"
             onClick={clearAllPlatforms}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] hover:bg-rose-500/15 hover:border-rose-500/30 text-xs font-medium text-zinc-300 hover:text-rose-200 transition-colors"
+            className="apple-btn-secondary px-4 py-2 text-xs text-rose-600"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>Clear</span>
           </button>
-
           <button
             type="button"
             disabled={isSyncing}
             onClick={() => syncAllPlatforms()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white text-black text-xs font-semibold hover:bg-zinc-200 disabled:opacity-60 transition-colors"
+            className="apple-btn-primary px-5 py-2 text-xs"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}`} />
-            <span>{isSyncing ? "Syncing All..." : "Sync All Platforms"}</span>
+            <span>{isSyncing ? "Syncing..." : "Sync All"}</span>
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
         {orderedKeys.map((key) => {
           const meta = PLATFORM_META[key];
           const data = platformsData[key];
@@ -276,37 +274,34 @@ export function PlatformsPage() {
 
           const badge =
             statusObj.status === "syncing" ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-mono-num px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-300">
-                <Loader2 className="w-3 h-3 animate-spin" />
-                Syncing
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#fef3c7] text-[#b45309]">
+                <Loader2 className="w-3 h-3 animate-spin" /> Syncing
               </span>
             ) : statusObj.status === "error" ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-mono-num px-2 py-0.5 rounded bg-rose-500/10 border border-rose-500/25 text-rose-300">
-                <AlertCircle className="w-3 h-3" />
-                Error
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#fee2e2] text-[#b91c1c]">
+                <AlertCircle className="w-3 h-3" /> Error
               </span>
             ) : data ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-mono-num px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-300">
-                <CheckCircle2 className="w-3 h-3" />
-                Connected
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#e8f8ee] text-[#0d6832]">
+                <CheckCircle2 className="w-3 h-3" /> Connected
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 text-[11px] font-mono-num px-2 py-0.5 rounded bg-white/[0.04] border border-white/[0.08] text-zinc-500">
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#f5f5f7] text-[#86868b]">
                 Disconnected
               </span>
             );
 
           return (
-            <article key={key} className="rc-surface rc-surface-hover rounded-xl p-5 flex flex-col justify-between gap-4">
+            <article key={key} className="apple-card apple-card-hover p-6 flex flex-col justify-between gap-4">
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-lg border border-white/10 bg-white/[0.04] flex items-center justify-center shrink-0">
-                      <PlatformIcon platform={key} size={20} />
+                    <div className="w-11 h-11 rounded-2xl bg-[#f5f5f7] flex items-center justify-center shrink-0">
+                      <PlatformIcon platform={key} size={22} />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-sm font-semibold text-white">{meta.name}</h3>
-                      <p className="text-xs font-mono-num text-zinc-400 truncate">
+                      <h3 className="text-sm font-bold text-[#1d1d1f]">{meta.name}</h3>
+                      <p className="text-xs font-mono-num text-[#6e6e73] truncate">
                         {data?.username ? `@${data.username}` : handleVal ? `@${handleVal}` : "No handle set"}
                       </p>
                     </div>
@@ -318,8 +313,7 @@ export function PlatformsPage() {
                         href={meta.profileUrl(handleVal)}
                         target="_blank"
                         rel="noreferrer"
-                        title={`Open ${meta.name} profile`}
-                        className="p-1.5 rounded-md border border-white/[0.08] bg-white/[0.03] text-zinc-400 hover:text-white transition-colors"
+                        className="p-1.5 rounded-full bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f]"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
@@ -327,7 +321,6 @@ export function PlatformsPage() {
                   </div>
                 </div>
 
-                {/* Inline Handle Input + Single Sync */}
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
@@ -336,20 +329,20 @@ export function PlatformsPage() {
                     onKeyDown={(e) => e.key === "Enter" && syncSinglePlatform(key)}
                     placeholder={meta.placeholder}
                     spellCheck={false}
-                    className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-white/[0.09] bg-[#090a0e] text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-violet-500/60"
+                    className="flex-1 min-w-0 px-3.5 py-2 rounded-xl bg-[#f5f5f7] border border-transparent focus:border-[#0071e3] focus:bg-white text-xs text-[#1d1d1f] placeholder-[#86868b] focus:outline-none"
                   />
                   <button
                     type="button"
                     disabled={!handleVal || statusObj.status === "syncing"}
                     onClick={() => syncSinglePlatform(key)}
-                    className="px-3 py-2 rounded-lg border border-white/10 bg-white/[0.04] hover:bg-white/[0.09] disabled:opacity-40 text-xs font-medium text-zinc-200 transition-colors shrink-0"
+                    className="apple-btn-dark px-4 py-2 text-xs shrink-0 disabled:opacity-40"
                   >
                     Sync
                   </button>
                 </div>
 
                 {statusObj.status === "error" && statusObj.error && (
-                  <div className="text-[11px] text-rose-300 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2">
+                  <div className="text-[11px] text-[#b91c1c] bg-[#fee2e2] rounded-xl px-3 py-2">
                     {statusObj.error}
                   </div>
                 )}
@@ -357,7 +350,7 @@ export function PlatformsPage() {
                 {renderPlatformStats(key, data)}
               </div>
 
-              <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-zinc-500 font-mono-num">
+              <div className="pt-3 border-t border-black/[0.06] flex items-center justify-between text-[11px] text-[#86868b] font-mono-num">
                 <span className="inline-flex items-center gap-1.5">
                   <Clock className="w-3 h-3" />
                   {formatRelativeTime(statusObj.syncedAt)}
