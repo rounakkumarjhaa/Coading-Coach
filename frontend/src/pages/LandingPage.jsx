@@ -4,7 +4,6 @@ import {
   Plus,
   ChevronLeft,
   ChevronRight,
-  Command,
   Sparkles,
   Activity,
   BarChart3,
@@ -142,9 +141,8 @@ export function LandingPage() {
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
               aria-label="Open command palette"
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/[0.04] hover:bg-black/[0.08] text-[11px] font-medium text-[#6e6e73] transition-colors"
+              className="hidden sm:inline-flex items-center px-3 py-1 rounded-full bg-black/[0.04] hover:bg-black/[0.08] text-[11px] font-semibold text-[#6e6e73] transition-colors"
             >
-              <Command className="w-3 h-3" />
               <span>⌘K</span>
             </button>
 

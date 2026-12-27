@@ -39,7 +39,7 @@ export function PlatformIcon({ platform, size = 20, className = "" }) {
       alt={platform}
       width={size}
       height={size}
-      className={`object-contain ${platform === "github" ? "invert opacity-90" : ""} ${className}`}
+      className={`object-contain ${platform === "github" || platform === "codechef" ? "invert opacity-90" : ""} ${className}`}
     />
   );
 }

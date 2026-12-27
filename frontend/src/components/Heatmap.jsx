@@ -17,6 +17,7 @@ export function Heatmap({ activity = {}, compact = false }) {
     const weeksArr = [];
     const monthMarks = {};
     let lastMonth = -1;
+    let lastLabelWeek = -10;
     let maxVal = 1;
 
     const cursor = new Date(start);
@@ -30,7 +31,10 @@ export function Heatmap({ activity = {}, compact = false }) {
         if (d === 0) {
           const m = cursor.getMonth();
           if (m !== lastMonth) {
-            monthMarks[weekIdx] = MONTHS[m];
+            if (weekIdx - lastLabelWeek >= 3) {
+              monthMarks[weekIdx] = MONTHS[m];
+              lastLabelWeek = weekIdx;
+            }
             lastMonth = m;
           }
         }

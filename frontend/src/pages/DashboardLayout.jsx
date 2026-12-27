@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, RefreshCw, Share2, Command, AlertCircle, CheckCircle2, Info, X } from "lucide-react";
+import { Menu, RefreshCw, Share2, AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 import { useApp } from "../context/AppContext.jsx";
 import { Sidebar, NAV_ITEMS } from "../components/Sidebar.jsx";
 import { OverviewPage } from "./OverviewPage.jsx";
@@ -74,9 +74,8 @@ export function DashboardLayout() {
             <button
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
-              className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/[0.04] hover:bg-black/[0.08] text-xs text-[#6e6e73] transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/[0.04] hover:bg-black/[0.08] text-xs font-medium text-[#6e6e73] transition-colors"
             >
-              <Command className="w-3.5 h-3.5" />
               <span>⌘K</span>
             </button>
 
