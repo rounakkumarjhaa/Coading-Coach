@@ -857,25 +857,50 @@ create table public.platform_snapshots (
         </div>
       </section>
 
-      {/* Clean SaaS Footer */}
-      <footer className="relative z-10 border-t border-[var(--border-hairline)] py-12 px-4 sm:px-6 bg-[var(--bg-elevated)]/60">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div>
+      {/* Clean Multi-Column SaaS Footer */}
+      <footer className="relative z-10 border-t border-[var(--border-hairline)] py-14 px-4 sm:px-6 bg-[var(--bg-elevated)]/70">
+        <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-12 gap-8">
+          <div className="col-span-2 md:col-span-4 space-y-3">
             <BrandLogo size={26} />
-            <p className="text-xs text-[var(--text-muted)] mt-2.5 max-w-xs">
-              Unified competitive programming analytics, AI practice coaching, and dedicated Supabase Auth.
+            <p className="text-xs text-[var(--text-muted)] max-w-xs leading-relaxed">
+              Unified competitive programming analytics, data-grounded AI practice coaching, and dedicated Supabase Auth with Row Level Security.
+            </p>
+            <p className="text-[11px] font-mono-num text-emerald-500 font-semibold">
+              ● Live API integrations ready
             </p>
           </div>
-          <div className="flex flex-wrap gap-6 text-xs font-medium text-[var(--text-secondary)]">
-            <a href="#preview" className="hover:text-[var(--text-primary)]">Product</a>
-            <a href="#features" className="hover:text-[var(--text-primary)]">Features</a>
-            <a href="#supabase" className="hover:text-[var(--text-primary)]">Supabase Setup</a>
-            <button type="button" onClick={() => enterAsGuest("overview")} className="hover:text-[var(--text-primary)]">
-              Workspace
-            </button>
+
+          <div className="md:col-span-2 space-y-2.5 text-xs">
+            <h4 className="font-bold text-[var(--text-primary)] mb-3">Product</h4>
+            <ul className="space-y-2 text-[var(--text-secondary)]">
+              <li><a href="#preview" className="hover:text-[var(--text-primary)] transition-colors">Showcase</a></li>
+              <li><a href="#features" className="hover:text-[var(--text-primary)] transition-colors">Features</a></li>
+              <li><a href="#workflow" className="hover:text-[var(--text-primary)] transition-colors">How it works</a></li>
+              <li><a href="#faq" className="hover:text-[var(--text-primary)] transition-colors">FAQ</a></li>
+            </ul>
+          </div>
+
+          <div className="md:col-span-3 space-y-2.5 text-xs">
+            <h4 className="font-bold text-[var(--text-primary)] mb-3">Platforms</h4>
+            <ul className="space-y-2 text-[var(--text-secondary)]">
+              <li><button type="button" onClick={() => enterAsGuest("platforms")} className="hover:text-[var(--text-primary)] transition-colors">LeetCode</button></li>
+              <li><button type="button" onClick={() => enterAsGuest("platforms")} className="hover:text-[var(--text-primary)] transition-colors">Codeforces</button></li>
+              <li><button type="button" onClick={() => enterAsGuest("platforms")} className="hover:text-[var(--text-primary)] transition-colors">CodeChef</button></li>
+              <li><button type="button" onClick={() => enterAsGuest("platforms")} className="hover:text-[var(--text-primary)] transition-colors">GeeksforGeeks &amp; GitHub</button></li>
+            </ul>
+          </div>
+
+          <div className="md:col-span-3 space-y-2.5 text-xs">
+            <h4 className="font-bold text-[var(--text-primary)] mb-3">Workspace</h4>
+            <ul className="space-y-2 text-[var(--text-secondary)]">
+              <li><button type="button" onClick={() => enterAsGuest("overview")} className="hover:text-[var(--text-primary)] transition-colors">Dashboard Overview</button></li>
+              <li><button type="button" onClick={() => enterAsGuest("coach")} className="hover:text-[var(--text-primary)] transition-colors">AI Coding Coach</button></li>
+              <li><button type="button" onClick={() => enterAsGuest("leaderboard")} className="hover:text-[var(--text-primary)] transition-colors">Peer Leaderboard</button></li>
+              <li><button type="button" onClick={() => enterAsGuest("settings")} className="hover:text-[var(--text-primary)] transition-colors">Supabase Settings</button></li>
+            </ul>
           </div>
         </div>
-        <div className="max-w-6xl mx-auto mt-8 pt-6 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+        <div className="max-w-6xl mx-auto mt-10 pt-6 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
           <span>© 2026 Coding Coach. Crafted for competitive developers.</span>
           <span className="font-mono-num">Press ⌘K anywhere for Command Palette</span>
         </div>
