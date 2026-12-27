@@ -208,23 +208,8 @@ export function LandingPage() {
       </header>
 
       {/* Flagship Hero */}
-      <section className="relative z-10 pt-14 sm:pt-20 pb-16 px-4 sm:px-6 pro-grid-pattern">
+      <section className="relative z-10 pt-16 sm:pt-24 pb-16 px-4 sm:px-6 pro-grid-pattern">
         <div className="max-w-6xl mx-auto text-center">
-          <motion.button
-            type="button"
-            onClick={() => enterAsGuest("settings")}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="inline-flex items-center gap-2 pl-2 pr-3.5 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-strong)] shadow-sm text-xs font-medium text-[var(--text-secondary)] hover:border-indigo-500/50 transition-colors mb-7"
-          >
-            <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-indigo-500 to-sky-500 text-white text-[10px] font-bold uppercase tracking-wider">
-              v2.0
-            </span>
-            <span>Dedicated Supabase Auth &amp; Live 5-Platform Analytics</span>
-            <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-          </motion.button>
-
           <motion.h1
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -321,9 +306,6 @@ export function LandingPage() {
                   <span className="w-3 h-3 rounded-full bg-rose-400/90" />
                   <span className="w-3 h-3 rounded-full bg-amber-400/90" />
                   <span className="w-3 h-3 rounded-full bg-emerald-400/90" />
-                  <span className="ml-3 text-[11px] font-mono-num text-[var(--text-muted)] hidden sm:inline">
-                    coding-coach.app / workspace
-                  </span>
                 </div>
 
                 <div className="flex items-center gap-1 p-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-hairline)]">
@@ -624,7 +606,7 @@ create table public.platform_snapshots (
           <div className="lg:col-span-7 pro-card pro-card-hover p-7 flex flex-col justify-between min-h-[320px]">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <div className="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center mb-4">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center mb-4">
                   <BarChart3 className="w-5 h-5" />
                 </div>
                 <h3 className="text-xl font-bold">Real-time growth trajectories</h3>
@@ -636,18 +618,24 @@ create table public.platform_snapshots (
             <div className="h-36 mt-6">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={BENTO_BARS} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="growthGreenGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#34d399" stopOpacity={1} />
+                      <stop offset="100%" stopColor="#059669" stopOpacity={0.85} />
+                    </linearGradient>
+                  </defs>
                   <XAxis dataKey="m" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
                   <Tooltip
-                    cursor={{ fill: "rgba(99,102,241,0.08)" }}
+                    cursor={{ fill: "rgba(16,185,129,0.10)" }}
                     contentStyle={{
                       backgroundColor: "#0d1018",
-                      borderColor: "rgba(255,255,255,0.12)",
+                      borderColor: "rgba(16,185,129,0.35)",
                       borderRadius: "10px",
                       fontSize: "12px",
                       color: "#fff"
                     }}
                   />
-                  <Bar dataKey="v" fill="#6366f1" radius={[8, 8, 4, 4]} />
+                  <Bar dataKey="v" fill="url(#growthGreenGrad)" radius={[8, 8, 4, 4]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
