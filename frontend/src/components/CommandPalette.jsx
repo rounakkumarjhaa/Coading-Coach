@@ -13,7 +13,9 @@ import {
   Search,
   Home,
   ArrowRight,
-  Zap
+  Zap,
+  Sun,
+  Moon
 } from "lucide-react";
 import { useApp } from "../context/AppContext.jsx";
 
@@ -25,6 +27,8 @@ export function CommandPalette() {
     syncAllPlatforms,
     loadSampleProfile,
     setShareModalOpen,
+    toggleTheme,
+    theme,
     route
   } = useApp();
 
@@ -40,12 +44,13 @@ export function CommandPalette() {
       { id: "nav-coach", group: "Workspace", label: "Open AI Coach", shortcut: "5", icon: Sparkles, action: () => navigateTo("dashboard", "coach") },
       { id: "nav-leaderboard", group: "Workspace", label: "Open Leaderboard", shortcut: "6", icon: Trophy, action: () => navigateTo("dashboard", "leaderboard") },
       { id: "nav-settings", group: "Workspace", label: "Open Settings & Supabase", shortcut: "7", icon: Settings, action: () => navigateTo("dashboard", "settings") },
+      { id: "act-theme", group: "Actions", label: `Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`, shortcut: "T", icon: theme === "dark" ? Sun : Moon, action: () => toggleTheme() },
       { id: "act-sync", group: "Actions", label: "Sync All Connected Platforms", shortcut: "S", icon: RefreshCw, action: () => { if (route !== "dashboard") navigateTo("dashboard", "overview"); syncAllPlatforms(); } },
       { id: "act-sample", group: "Actions", label: "Load Sample Developer Handles", shortcut: "", icon: Zap, action: () => { navigateTo("dashboard", "overview"); loadSampleProfile(); } },
       { id: "act-share", group: "Actions", label: "Share Developer Card", shortcut: "", icon: Share2, action: () => { navigateTo("dashboard", "overview"); setShareModalOpen(true); } },
       { id: "act-home", group: "Navigation", label: "Back to Home", shortcut: "", icon: Home, action: () => navigateTo("landing") }
     ],
-    [navigateTo, route, syncAllPlatforms, loadSampleProfile, setShareModalOpen]
+    [navigateTo, route, syncAllPlatforms, loadSampleProfile, setShareModalOpen, toggleTheme, theme]
   );
 
   const filtered = useMemo(() => {
@@ -87,34 +92,32 @@ export function CommandPalette() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.14 }}
-          className="fixed inset-0 z-50 flex items-start justify-center pt-[14vh] px-4 bg-black/30 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-start justify-center pt-[14vh] px-4 bg-black/55 backdrop-blur-md"
           onClick={() => setCommandPaletteOpen(false)}
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.97, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: -8 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl rounded-[24px] border border-black/[0.08] bg-white/95 backdrop-blur-xl shadow-[0_30px_90px_rgba(0,0,0,0.2)] overflow-hidden"
+            className="w-full max-w-xl rounded-[22px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] shadow-2xl overflow-hidden"
           >
-            <div className="flex items-center gap-3 px-5 py-4 border-b border-black/[0.06]">
-              <Search className="w-4 h-4 text-[#86868b] shrink-0" />
+            <div className="flex items-center gap-3 px-5 py-4 border-b border-[var(--border-hairline)]">
+              <Search className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
               <input
                 autoFocus
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search Coding Coach..."
-                className="w-full bg-transparent text-sm text-[#1d1d1f] placeholder-[#86868b] focus:outline-none"
+                placeholder="Jump to a view or run an action..."
+                className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none"
               />
               <span className="rc-kbd">ESC</span>
             </div>
 
             <div className="max-h-[340px] overflow-y-auto p-2">
               {filtered.length === 0 ? (
-                <div className="py-10 text-center text-xs text-[#86868b]">No matching commands found.</div>
+                <div className="py-10 text-center text-xs text-[var(--text-muted)]">No matching commands.</div>
               ) : (
                 filtered.map((item, idx) => {
                   const Icon = item.icon;
@@ -129,17 +132,19 @@ export function CommandPalette() {
                         setCommandPaletteOpen(false);
                       }}
                       className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-sm transition-colors ${
-                        active ? "bg-[#f5f5f7] text-[#1d1d1f] font-medium" : "text-[#6e6e73]"
+                        active
+                          ? "bg-indigo-500/15 text-[var(--text-primary)] font-medium"
+                          : "text-[var(--text-secondary)]"
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <Icon className={`w-4 h-4 ${active ? "text-[#0071e3]" : "text-[#86868b]"}`} />
+                        <Icon className={`w-4 h-4 ${active ? "text-indigo-500 dark:text-indigo-400" : "text-[var(--text-muted)]"}`} />
                         <span>{item.label}</span>
-                        <span className="text-[11px] text-[#86868b]">{item.group}</span>
+                        <span className="text-[11px] text-[var(--text-muted)]">{item.group}</span>
                       </div>
                       <div className="flex items-center gap-2">
                         {item.shortcut && <span className="rc-kbd">{item.shortcut}</span>}
-                        {active && <ArrowRight className="w-3.5 h-3.5 text-[#0071e3]" />}
+                        {active && <ArrowRight className="w-3.5 h-3.5 text-indigo-400" />}
                       </div>
                     </button>
                   );
@@ -147,12 +152,9 @@ export function CommandPalette() {
               )}
             </div>
 
-            <div className="flex items-center justify-between px-5 py-2.5 border-t border-black/[0.06] bg-[#fbfbfd] text-[11px] text-[#86868b]">
+            <div className="flex items-center justify-between px-5 py-2.5 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[11px] text-[var(--text-muted)]">
               <span>Navigate with ↑ ↓ and Enter</span>
-              <span className="flex items-center gap-1.5">
-                <span className="rc-kbd">⌘</span>
-                <span className="rc-kbd">K</span>
-              </span>
+              <span className="font-mono-num">⌘K</span>
             </div>
           </motion.div>
         </motion.div>

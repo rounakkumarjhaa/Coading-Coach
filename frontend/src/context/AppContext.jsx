@@ -28,6 +28,7 @@ const HANDLES_STORAGE_KEY = "codetrack_saved_handles";
 const GUEST_STORAGE_KEY = "codetrack_guest_user";
 const GOAL_STORAGE_KEY = "codetrack_daily_goal";
 const CACHE_STORAGE_KEY = "codingcoach_platform_cache";
+const THEME_STORAGE_KEY = "codingcoach_theme";
 
 const INITIAL_HANDLES = {
   leetcode: "",
@@ -129,6 +130,27 @@ export function AppProvider({ children }) {
     const val = Number(localStorage.getItem(GOAL_STORAGE_KEY));
     return [1, 2, 3, 5].includes(val) ? val : 2;
   });
+
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === "light" || saved === "dark") return saved;
+    } catch {}
+    return "dark";
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === "dark") root.classList.add("dark");
+    else root.classList.remove("dark");
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {}
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((t) => (t === "dark" ? "light" : "dark"));
+  }, []);
 
   // Initialize sync timestamps from cached data on mount
   useEffect(() => {
@@ -770,6 +792,8 @@ export function AppProvider({ children }) {
     loadContests,
     dailyGoal,
     setDailyGoal,
+    theme,
+    toggleTheme,
     analytics
   };
 

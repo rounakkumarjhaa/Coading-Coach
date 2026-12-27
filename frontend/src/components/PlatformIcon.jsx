@@ -33,13 +33,15 @@ export function PlatformIcon({ platform, size = 20, className = "" }) {
   const src = iconMap[platform];
   if (!src) return null;
 
+  const needsLightInvert = platform === "github" || platform === "codechef";
+
   return (
     <img
       src={src}
       alt={platform}
       width={size}
       height={size}
-      className={`object-contain ${platform === "github" || platform === "codechef" ? "invert opacity-90" : ""} ${className}`}
+      className={`object-contain ${needsLightInvert ? "invert dark:invert-0 opacity-90" : ""} ${className}`}
     />
   );
 }

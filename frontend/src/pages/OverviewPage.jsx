@@ -34,6 +34,7 @@ export function OverviewPage() {
     upcomingContests,
     dailyGoal,
     currentUser,
+    theme,
     analytics
   } = useApp();
 
@@ -47,6 +48,7 @@ export function OverviewPage() {
   } = analytics;
   const { leetcode, codeforces, codechef, gfg, github } = platformsData;
   const hasHandles = Object.values(handles).some(Boolean);
+  const isDark = theme === "dark";
 
   const platformSummaryList = [
     {
@@ -95,38 +97,35 @@ export function OverviewPage() {
 
   return (
     <div className="space-y-6">
-      {/* Apple-style two-tone greeting */}
       <div>
-        <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em]">
-          <span className="text-[#1d1d1f]">
-            Welcome back{currentUser?.name ? `, ${currentUser.name.split(" ")[0]}` : ""}.
-          </span>{" "}
-          <span className="text-[#6e6e73]">Here&apos;s your coding pulse.</span>
+        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          Welcome back{currentUser?.name ? `, ${currentUser.name.split(" ")[0]}` : ""}.{" "}
+          <span className="text-[var(--text-muted)] font-semibold">Here&apos;s your pulse.</span>
         </h2>
       </div>
 
-      {/* Onboarding Banner when no data is synced yet */}
       {!statsSummary.hasAnyData && (
-        <div className="rounded-[26px] bg-gradient-to-r from-[#f9e076] via-[#fcecb0] to-[#7ad4ff]/65 p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-[0_6px_24px_rgba(0,0,0,0.05)]">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1d1d1f]/70">
+        <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-[#0c4a6e] text-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 border border-indigo-500/30 shadow-xl">
+          <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-indigo-400/20 blur-3xl pointer-events-none" />
+          <div className="space-y-1.5 relative">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-sky-300">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Workspace Ready</span>
             </div>
-            <h3 className="text-lg font-bold text-[#1d1d1f]">
+            <h3 className="text-lg font-bold">
               Connect your coding profiles to unlock live analytics.
             </h3>
-            <p className="text-xs sm:text-sm text-[#1d1d1f]/75 max-w-xl">
+            <p className="text-xs sm:text-sm text-slate-300 max-w-xl">
               {hasHandles
-                ? "You have saved handles ready—click Sync All in the top bar to fetch live statistics."
-                : "Link LeetCode, Codeforces, CodeChef, GeeksforGeeks, or GitHub—or load a sample developer profile right now."}
+                ? "You have saved handles ready — click Sync All in the top bar to fetch live statistics."
+                : "Link LeetCode, Codeforces, CodeChef, GeeksforGeeks, or GitHub — or load a live sample profile right now."}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0 relative">
             <button
               type="button"
               onClick={() => setActiveTab("platforms")}
-              className="apple-btn-dark px-5 py-2.5 text-xs"
+              className="pro-btn-primary px-5 py-2.5 text-xs"
             >
               <Link2 className="w-3.5 h-3.5" />
               <span>Connect Platforms</span>
@@ -135,57 +134,57 @@ export function OverviewPage() {
               type="button"
               disabled={isSyncing}
               onClick={loadSampleProfile}
-              className="apple-btn-secondary px-5 py-2.5 text-xs"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-xs font-semibold text-white transition-colors cursor-pointer"
             >
-              <Zap className="w-3.5 h-3.5 text-[#0071e3]" />
+              <Zap className="w-3.5 h-3.5 text-amber-300" />
               <span>Load Sample Profile</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* Top KPI Row */}
+      {/* KPI Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="apple-card apple-card-hover p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-[#6e6e73]">
+        <div className="pro-card pro-card-hover p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
             <span>Total Solved</span>
-            <span className="w-8 h-8 rounded-full bg-[#f3e8ff] text-[#6d28d9] flex items-center justify-center">
+            <span className="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-500 dark:text-indigo-400 flex items-center justify-center">
               <Target className="w-4 h-4" />
             </span>
           </div>
-          <div className="text-3xl font-bold font-mono-num text-[#1d1d1f] mt-3">
+          <div className="text-3xl font-bold font-mono-num mt-3">
             {statsSummary.hasAnyData ? statsSummary.totalSolved.toLocaleString() : "—"}
           </div>
-          <div className="text-[11px] text-[#86868b] mt-1">
+          <div className="text-[11px] text-[var(--text-muted)] mt-1">
             LC {leetcode?.totalSolved || 0} · CF {codeforces?.problemsSolvedFromFetchedSubmissions || 0} · CC {codechef?.totalSolved || 0} · GFG {gfg?.totalSolved || 0}
           </div>
         </div>
 
-        <div className="apple-card apple-card-hover p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-[#6e6e73]">
+        <div className="pro-card pro-card-hover p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
             <span>Current Streak</span>
-            <span className="w-8 h-8 rounded-full bg-[#fef3c7] text-[#b45309] flex items-center justify-center">
+            <span className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
               <Flame className="w-4 h-4" />
             </span>
           </div>
-          <div className="text-3xl font-bold font-mono-num text-[#1d1d1f] mt-3">
+          <div className="text-3xl font-bold font-mono-num mt-3">
             {statsSummary.hasAnyData ? `${statsSummary.streak}d` : "—"}
           </div>
-          <div className="text-[11px] text-[#86868b] mt-1">
+          <div className="text-[11px] text-[var(--text-muted)] mt-1">
             {statsSummary.hasAnyData
               ? `Best ${statsSummary.maxStreak}d · ${statsSummary.activeDays} active days`
               : "Merged across connected platforms"}
           </div>
         </div>
 
-        <div className="apple-card apple-card-hover p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-[#6e6e73]">
+        <div className="pro-card pro-card-hover p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
             <span>Contest Rating</span>
-            <span className="w-8 h-8 rounded-full bg-[#e0f2fe] text-[#0369a1] flex items-center justify-center">
+            <span className="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-500 dark:text-sky-400 flex items-center justify-center">
               <Trophy className="w-4 h-4" />
             </span>
           </div>
-          <div className="text-3xl font-bold font-mono-num text-[#1d1d1f] mt-3">
+          <div className="text-3xl font-bold font-mono-num mt-3">
             {codeforces?.rating
               ? codeforces.rating.toLocaleString()
               : leetcode?.contestRating
@@ -194,97 +193,93 @@ export function OverviewPage() {
               ? codechef.rating.toLocaleString()
               : "—"}
           </div>
-          <div className="text-[11px] text-[#86868b] mt-1">
+          <div className="text-[11px] text-[var(--text-muted)] mt-1">
             {statsSummary.totalContests} rated contest{statsSummary.totalContests === 1 ? "" : "s"}
           </div>
         </div>
 
-        <div className="apple-card apple-card-hover p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-[#6e6e73]">
+        <div className="pro-card pro-card-hover p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
             <span>Consistency</span>
-            <span className="w-8 h-8 rounded-full bg-[#e8f8ee] text-[#0d6832] flex items-center justify-center">
+            <span className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
               <Zap className="w-4 h-4" />
             </span>
           </div>
           <div className="flex items-baseline justify-between mt-3">
-            <div className="text-3xl font-bold font-mono-num text-[#1d1d1f]">
+            <div className="text-3xl font-bold font-mono-num">
               {statsSummary.consistencyScore !== null ? `${statsSummary.consistencyScore}` : "—"}
               {statsSummary.consistencyScore !== null && (
-                <span className="text-base font-medium text-[#86868b]">/100</span>
+                <span className="text-base font-medium text-[var(--text-muted)]">/100</span>
               )}
             </div>
-            <span className="text-[11px] font-mono-num text-[#6e6e73]">
+            <span className="text-[11px] font-mono-num text-[var(--text-secondary)]">
               Today {statsSummary.todaySubmissions}/{dailyGoal}
             </span>
           </div>
-          <div className="w-full h-2 rounded-full bg-[#f0f0f3] mt-2.5 overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-[var(--bg-subtle)] mt-2.5 overflow-hidden">
             <div
-              className="h-full rounded-full bg-[#34c759] transition-all duration-500"
+              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-500"
               style={{ width: `${goalPct}%` }}
             />
           </div>
         </div>
       </div>
 
-      {/* Weekly Chart + Platform Breakdown */}
+      {/* Velocity + Platforms */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        <div className="xl:col-span-7 apple-card p-6">
+        <div className="xl:col-span-7 pro-card p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-base font-bold text-[#1d1d1f]">Weekly Coding Velocity</h3>
-              <p className="text-xs text-[#6e6e73]">Submissions &amp; commits over the past 7 days</p>
+              <h3 className="text-base font-bold">Weekly Coding Velocity</h3>
+              <p className="text-xs text-[var(--text-muted)]">Submissions &amp; commits over the past 7 days</p>
             </div>
             <button
               type="button"
               onClick={() => setActiveTab("analytics")}
-              className="text-xs font-semibold text-[#0071e3] hover:underline inline-flex items-center gap-1"
+              className="text-xs font-semibold text-indigo-500 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
             >
               <span>Analytics</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={weeklySeries} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
                 <defs>
-                  <linearGradient id="appleBlueGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#0071e3" stopOpacity={0.28} />
-                    <stop offset="100%" stopColor="#0071e3" stopOpacity={0.0} />
+                  <linearGradient id="proVelGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#6366f1" stopOpacity={0.38} />
+                    <stop offset="100%" stopColor="#6366f1" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" vertical={false} />
-                <XAxis dataKey="label" stroke="#86868b" fontSize={11} tickLine={false} axisLine={false} />
-                <YAxis stroke="#86868b" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke={isDark ? "rgba(255,255,255,0.06)" : "rgba(15,23,42,0.06)"}
+                  vertical={false}
+                />
+                <XAxis dataKey="label" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
+                <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#ffffff",
-                    borderColor: "rgba(0,0,0,0.08)",
-                    borderRadius: "14px",
+                    backgroundColor: isDark ? "#0d1018" : "#ffffff",
+                    borderColor: isDark ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.08)",
+                    borderRadius: "12px",
                     fontSize: "12px",
-                    color: "#1d1d1f",
-                    boxShadow: "0 10px 30px rgba(0,0,0,0.1)"
+                    color: isDark ? "#f5f7fb" : "#0b0f19"
                   }}
                 />
-                <Area
-                  type="monotone"
-                  dataKey="submissions"
-                  stroke="#0071e3"
-                  strokeWidth={2.5}
-                  fill="url(#appleBlueGrad)"
-                />
+                <Area type="monotone" dataKey="submissions" stroke="#818cf8" strokeWidth={2.5} fill="url(#proVelGrad)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="xl:col-span-5 apple-card p-6">
+        <div className="xl:col-span-5 pro-card p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-bold text-[#1d1d1f]">Platforms</h3>
+            <h3 className="text-base font-bold">Platforms</h3>
             <button
               type="button"
               onClick={() => setActiveTab("platforms")}
-              className="text-xs font-semibold text-[#0071e3] hover:underline inline-flex items-center gap-1"
+              className="text-xs font-semibold text-indigo-500 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
             >
               <span>Manage</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -296,29 +291,25 @@ export function OverviewPage() {
                 type="button"
                 key={p.key}
                 onClick={() => setActiveTab("platforms")}
-                className="w-full text-left flex items-center justify-between p-3 rounded-2xl bg-[#f5f5f7] hover:bg-[#ebebef] transition-colors"
+                className="w-full text-left flex items-center justify-between p-3 rounded-2xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)] border border-[var(--border-hairline)] transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-white shadow-sm flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] flex items-center justify-center shrink-0">
                     <PlatformIcon platform={p.key} size={18} />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-[#1d1d1f] flex items-center gap-1.5">
+                    <div className="text-xs font-semibold flex items-center gap-1.5">
                       <span>{p.name}</span>
                       {p.handle && (
-                        <span className="font-mono-num text-[11px] text-[#86868b] truncate">
+                        <span className="font-mono-num text-[11px] text-[var(--text-muted)] truncate">
                           @{p.handle}
                         </span>
                       )}
                     </div>
-                    <div className="text-[11px] text-[#6e6e73] truncate">{p.secondary}</div>
+                    <div className="text-[11px] text-[var(--text-muted)] truncate">{p.secondary}</div>
                   </div>
                 </div>
-                <span
-                  className={`text-xs font-mono-num font-semibold shrink-0 ${
-                    p.connected ? "text-[#1d1d1f]" : "text-[#86868b]"
-                  }`}
-                >
+                <span className={`text-xs font-mono-num font-semibold shrink-0 ${p.connected ? "text-emerald-500" : "text-[var(--text-muted)]"}`}>
                   {p.primary}
                 </span>
               </button>
@@ -328,18 +319,18 @@ export function OverviewPage() {
       </div>
 
       {/* Heatmap */}
-      <div className="apple-card p-6">
+      <div className="pro-card p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <h3 className="text-base font-bold text-[#1d1d1f]">365-Day Coding Activity</h3>
-            <p className="text-xs text-[#6e6e73]">
+            <h3 className="text-base font-bold">365-Day Coding Activity</h3>
+            <p className="text-xs text-[var(--text-muted)]">
               {statsSummary.totalSubmissions.toLocaleString()} total submissions &amp; contributions aggregated
             </p>
           </div>
           <button
             type="button"
             onClick={() => setActiveTab("activity")}
-            className="text-xs font-semibold text-[#0071e3] hover:underline inline-flex items-center gap-1"
+            className="text-xs font-semibold text-indigo-500 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
           >
             <span>Activity Log</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -348,49 +339,49 @@ export function OverviewPage() {
         <Heatmap activity={mergedActivity} />
       </div>
 
-      {/* Bottom Row: AI Suggestions + Skill Distribution + Recent + Contests */}
+      {/* Bottom Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-5 space-y-5">
-          <div className="rounded-[26px] bg-[#4a0057] text-white p-6 shadow-[0_10px_30px_rgba(74,0,87,0.18)]">
+          <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#1e1b4b] via-[#312e81] to-[#0f172a] text-white p-6 border border-indigo-500/30 shadow-lg">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#f9e076]" />
+                <Sparkles className="w-4 h-4 text-sky-300" />
                 <h3 className="text-sm font-bold">AI Coach Suggestions</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveTab("coach")}
-                className="text-xs font-semibold text-purple-200 hover:text-white"
+                className="text-xs font-semibold text-sky-300 hover:text-white"
               >
                 Open Coach →
               </button>
             </div>
             {!coachAnalysis.hasData ? (
-              <p className="text-xs text-purple-100/80 leading-relaxed">
+              <p className="text-xs text-slate-300 leading-relaxed">
                 Connect at least one platform to generate data-grounded topic diagnostics and daily practice targets.
               </p>
             ) : (
               <div className="space-y-2.5">
                 {coachAnalysis.insights.slice(0, 3).map((ins) => (
-                  <div key={ins.title} className="rounded-2xl bg-white/10 p-3.5">
+                  <div key={ins.title} className="rounded-xl bg-white/10 p-3.5">
                     <div className="flex items-center justify-between text-xs font-semibold">
                       <span>{ins.title}</span>
-                      <span className="font-mono-num text-[11px] text-[#f9e076]">{ins.metric}</span>
+                      <span className="font-mono-num text-[11px] text-amber-300">{ins.metric}</span>
                     </div>
-                    <p className="text-[11px] text-purple-100/80 mt-1 leading-relaxed">{ins.detail}</p>
+                    <p className="text-[11px] text-slate-300 mt-1 leading-relaxed">{ins.detail}</p>
                   </div>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="apple-card p-6">
+          <div className="pro-card p-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-bold text-[#1d1d1f]">Skill Distribution</h3>
-              <span className="text-[11px] font-mono-num text-[#86868b]">Top Topics</span>
+              <h3 className="text-sm font-bold">Skill Distribution</h3>
+              <span className="text-[11px] font-mono-num text-[var(--text-muted)]">Top Topics</span>
             </div>
             {!skillDistribution.length ? (
-              <p className="text-xs text-[#86868b]">Sync LeetCode or Codeforces to inspect topic distribution.</p>
+              <p className="text-xs text-[var(--text-muted)]">Sync LeetCode or Codeforces to inspect topic distribution.</p>
             ) : (
               <div className="space-y-3">
                 {skillDistribution.slice(0, 5).map((s) => {
@@ -399,14 +390,11 @@ export function OverviewPage() {
                   return (
                     <div key={s.topic} className="space-y-1">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-medium text-[#1d1d1f]">{s.topic}</span>
-                        <span className="font-mono-num text-[#6e6e73]">{s.solved}</span>
+                        <span className="font-medium">{s.topic}</span>
+                        <span className="font-mono-num text-[var(--text-muted)]">{s.solved}</span>
                       </div>
-                      <div className="h-2 rounded-full bg-[#f0f0f3] overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-[#0071e3]"
-                          style={{ width: `${pct}%` }}
-                        />
+                      <div className="h-2 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+                        <div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-sky-400" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   );
@@ -417,23 +405,23 @@ export function OverviewPage() {
         </div>
 
         <div className="lg:col-span-7 space-y-5">
-          <div className="apple-card p-6">
+          <div className="pro-card p-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-bold text-[#1d1d1f]">Recent Submissions</h3>
+              <h3 className="text-sm font-bold">Recent Submissions</h3>
               <button
                 type="button"
                 onClick={() => setActiveTab("activity")}
-                className="text-xs font-semibold text-[#0071e3] hover:underline"
+                className="text-xs font-semibold text-indigo-500 dark:text-indigo-400 hover:underline"
               >
                 View All →
               </button>
             </div>
             {!recentSubmissions.length ? (
-              <p className="text-xs text-[#86868b] py-4">
+              <p className="text-xs text-[var(--text-muted)] py-4">
                 No recent submissions loaded yet. Sync LeetCode, Codeforces, or GeeksforGeeks to view your feed.
               </p>
             ) : (
-              <div className="divide-y divide-black/[0.06]">
+              <div className="divide-y divide-[var(--border-hairline)]">
                 {recentSubmissions.slice(0, 5).map((sub) => (
                   <div key={sub.id} className="py-3 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
@@ -446,11 +434,11 @@ export function OverviewPage() {
                           href={sub.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-xs font-semibold text-[#1d1d1f] hover:text-[#0071e3] truncate block"
+                          className="text-xs font-semibold hover:text-indigo-400 truncate block"
                         >
                           {sub.title}
                         </a>
-                        <div className="text-[11px] text-[#86868b]">
+                        <div className="text-[11px] text-[var(--text-muted)]">
                           {sub.platform} · {sub.meta}
                         </div>
                       </div>
@@ -458,8 +446,8 @@ export function OverviewPage() {
                     <span
                       className={`text-[11px] font-mono-num px-2.5 py-0.5 rounded-full font-medium shrink-0 ${
                         sub.verdict === "Accepted" || sub.verdict === "Solved"
-                          ? "bg-[#e8f8ee] text-[#0d6832]"
-                          : "bg-[#f5f5f7] text-[#6e6e73]"
+                          ? "bg-emerald-500/15 text-emerald-500"
+                          : "bg-[var(--bg-subtle)] text-[var(--text-muted)]"
                       }`}
                     >
                       {sub.verdict}
@@ -470,16 +458,18 @@ export function OverviewPage() {
             )}
           </div>
 
-          <div className="apple-card p-6">
+          <div className="pro-card p-6">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-[#0071e3]" />
-                <h3 className="text-sm font-bold text-[#1d1d1f]">Upcoming Contests</h3>
+                <Calendar className="w-4 h-4 text-sky-400" />
+                <h3 className="text-sm font-bold">Upcoming Contests</h3>
               </div>
-              <span className="text-[11px] font-mono-num text-[#86868b]">Live Schedule</span>
+              <span className="text-[11px] font-mono-num text-[var(--text-muted)]">Live Schedule</span>
             </div>
             {!upcomingContests.length ? (
-              <p className="text-xs text-[#86868b]">No upcoming contests available right now.</p>
+              <p className="text-xs text-[var(--text-muted)]">
+                Start the Express backend (`npm run start`) to load live upcoming contests.
+              </p>
             ) : (
               <div className="grid sm:grid-cols-2 gap-3">
                 {upcomingContests.slice(0, 4).map((c) => {
@@ -492,17 +482,17 @@ export function OverviewPage() {
                       href={c.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-2xl bg-[#f5f5f7] hover:bg-[#ebebef] p-4 transition-colors block"
+                      className="rounded-2xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)] border border-[var(--border-hairline)] p-4 transition-colors block"
                     >
                       <div className="flex items-center justify-between text-[11px] mb-1.5">
-                        <span className="font-semibold text-[#1d1d1f]">{c.platform}</span>
-                        <span className="font-mono-num text-[#0071e3] inline-flex items-center gap-1 font-medium">
+                        <span className="font-semibold">{c.platform}</span>
+                        <span className="font-mono-num text-indigo-400 inline-flex items-center gap-1 font-medium">
                           <Clock className="w-3 h-3" />
                           {days > 0 ? `${days}d ${hrs}h` : `${hrs}h`}
                         </span>
                       </div>
-                      <div className="text-xs font-semibold text-[#1d1d1f] truncate">{c.name}</div>
-                      <div className="text-[11px] text-[#6e6e73] mt-1 flex items-center justify-between">
+                      <div className="text-xs font-semibold truncate">{c.name}</div>
+                      <div className="text-[11px] text-[var(--text-muted)] mt-1 flex items-center justify-between">
                         <span>
                           {new Date(c.startTime).toLocaleDateString("en-US", {
                             month: "short",

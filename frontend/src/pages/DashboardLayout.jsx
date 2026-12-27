@@ -1,6 +1,16 @@
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, RefreshCw, Share2, AlertCircle, CheckCircle2, Info, X } from "lucide-react";
+import {
+  Menu,
+  RefreshCw,
+  Share2,
+  Sun,
+  Moon,
+  AlertCircle,
+  CheckCircle2,
+  Info,
+  X
+} from "lucide-react";
 import { useApp } from "../context/AppContext.jsx";
 import { Sidebar, NAV_ITEMS } from "../components/Sidebar.jsx";
 import { OverviewPage } from "./OverviewPage.jsx";
@@ -19,7 +29,9 @@ export function DashboardLayout() {
     syncBanner,
     setSyncBanner,
     setShareModalOpen,
-    setCommandPaletteOpen
+    setCommandPaletteOpen,
+    theme,
+    toggleTheme
   } = useApp();
 
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -47,24 +59,25 @@ export function DashboardLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f] flex">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex">
       <Sidebar mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
 
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Frosted Apple Topbar */}
-        <header className="sticky top-0 z-30 h-14 border-b border-black/[0.06] apple-glass px-4 sm:px-6 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-16 border-b border-[var(--border-hairline)] pro-glass px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation"
-              className="lg:hidden p-2 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] text-[#1d1d1f]"
+              className="lg:hidden p-2 rounded-full bg-[var(--bg-subtle)] text-[var(--text-primary)]"
             >
               <Menu className="w-4 h-4" />
             </button>
-            <div className="flex items-center gap-2 min-w-0">
-              <currentNav.icon className="w-4 h-4 text-[#0071e3] shrink-0" />
-              <h1 className="text-sm font-semibold text-[#1d1d1f] truncate">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-500 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                <currentNav.icon className="w-4 h-4" />
+              </div>
+              <h1 className="text-sm sm:text-base font-bold truncate">
                 {currentNav.label}
               </h1>
             </div>
@@ -73,18 +86,27 @@ export function DashboardLayout() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setCommandPaletteOpen(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/[0.04] hover:bg-black/[0.08] text-xs font-medium text-[#6e6e73] transition-colors"
+              onClick={toggleTheme}
+              aria-label="Toggle color theme"
+              className="w-9 h-9 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--text-secondary)]"
             >
-              <span>⌘K</span>
+              {theme === "dark" ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-600" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setCommandPaletteOpen(true)}
+              className="hidden sm:inline-flex items-center px-3 py-1.5 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)] border border-[var(--border-hairline)] text-xs font-mono-num text-[var(--text-muted)]"
+            >
+              ⌘K
             </button>
 
             <button
               type="button"
               onClick={() => setShareModalOpen(true)}
-              className="apple-btn-secondary px-3.5 py-1.5 text-xs"
+              className="pro-btn-secondary px-3.5 py-2 text-xs"
             >
-              <Share2 className="w-3.5 h-3.5 text-[#6e6e73]" />
+              <Share2 className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Share</span>
             </button>
 
@@ -92,7 +114,7 @@ export function DashboardLayout() {
               type="button"
               disabled={isSyncing}
               onClick={() => syncAllPlatforms()}
-              className="apple-btn-primary px-4 py-1.5 text-xs"
+              className="pro-btn-primary px-4 py-2 text-xs"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}`} />
               <span>{isSyncing ? "Syncing..." : "Sync All"}</span>
@@ -100,7 +122,6 @@ export function DashboardLayout() {
           </div>
         </header>
 
-        {/* Sync Banner */}
         <AnimatePresence>
           {syncBanner && (
             <motion.div
@@ -112,26 +133,26 @@ export function DashboardLayout() {
               <div
                 className={`flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border text-xs ${
                   syncBanner.type === "error"
-                    ? "bg-rose-50 border-rose-200 text-rose-800"
+                    ? "bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-200"
                     : syncBanner.type === "success"
-                    ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-                    : "bg-blue-50 border-blue-200 text-blue-800"
+                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-200"
+                    : "bg-sky-500/10 border-sky-500/30 text-sky-700 dark:text-sky-200"
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
                   {syncBanner.type === "error" ? (
-                    <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                    <AlertCircle className="w-4 h-4 shrink-0" />
                   ) : syncBanner.type === "success" ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
                   ) : (
-                    <Info className="w-4 h-4 text-blue-500 shrink-0" />
+                    <Info className="w-4 h-4 shrink-0" />
                   )}
                   <span className="truncate font-medium">{syncBanner.message}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSyncBanner(null)}
-                  className="p-1 rounded-full hover:bg-black/5 shrink-0"
+                  className="p-1 rounded-full hover:bg-white/10 shrink-0"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -140,7 +161,6 @@ export function DashboardLayout() {
           )}
         </AnimatePresence>
 
-        {/* Main Content */}
         <main className="flex-1 p-4 sm:p-8 max-w-[1380px] w-full mx-auto">
           <AnimatePresence mode="wait">
             <motion.div

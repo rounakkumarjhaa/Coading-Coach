@@ -59,41 +59,41 @@ export function Heatmap({ activity = {}, compact = false }) {
 
   const getCellColor = (count, future) => {
     if (future) return "bg-transparent";
-    if (!count) return "bg-[#f0f0f3]";
+    if (!count) return "bg-slate-200/80 dark:bg-white/[0.06]";
     const ratio = count / maxCount;
-    if (ratio <= 0.25) return "bg-[#b7e4c7]";
-    if (ratio <= 0.5) return "bg-[#74c69d]";
-    if (ratio <= 0.75) return "bg-[#34c759]";
-    return "bg-[#00823b]";
+    if (ratio <= 0.25) return "bg-emerald-200 dark:bg-[#0e4429]";
+    if (ratio <= 0.5) return "bg-emerald-400 dark:bg-[#006d32]";
+    if (ratio <= 0.75) return "bg-emerald-500 dark:bg-[#26a641]";
+    return "bg-emerald-600 dark:bg-[#39d353] shadow-[0_0_8px_rgba(52,211,153,0.45)]";
   };
 
   return (
     <div className="relative">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-[#6e6e73]">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-[var(--text-secondary)]">
         <span className="font-mono-num text-[11px] min-h-[22px] inline-flex items-center">
           {hovered ? (
-            <span className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#e8f8ee] text-[#0b6b2f] font-medium">
-              <span className="w-2 h-2 rounded-full bg-[#34c759]" />
+            <span className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-medium">
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
               {hovered.label}: <strong>{hovered.count}</strong> submission{hovered.count === 1 ? "" : "s"}
             </span>
           ) : (
             <span>Hover over any square to inspect daily submissions</span>
           )}
         </span>
-        <div className="flex items-center gap-1.5 text-[11px] text-[#86868b]">
+        <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
           <span>Less</span>
-          <span className="w-2.5 h-2.5 rounded-[3px] bg-[#f0f0f3]" />
-          <span className="w-2.5 h-2.5 rounded-[3px] bg-[#b7e4c7]" />
-          <span className="w-2.5 h-2.5 rounded-[3px] bg-[#74c69d]" />
-          <span className="w-2.5 h-2.5 rounded-[3px] bg-[#34c759]" />
-          <span className="w-2.5 h-2.5 rounded-[3px] bg-[#00823b]" />
+          <span className="w-2.5 h-2.5 rounded-[3px] bg-slate-200/80 dark:bg-white/[0.06]" />
+          <span className="w-2.5 h-2.5 rounded-[3px] bg-emerald-200 dark:bg-[#0e4429]" />
+          <span className="w-2.5 h-2.5 rounded-[3px] bg-emerald-400 dark:bg-[#006d32]" />
+          <span className="w-2.5 h-2.5 rounded-[3px] bg-emerald-500 dark:bg-[#26a641]" />
+          <span className="w-2.5 h-2.5 rounded-[3px] bg-emerald-600 dark:bg-[#39d353]" />
           <span>More</span>
         </div>
       </div>
 
       <div className="overflow-x-auto pb-2">
         <div className="inline-flex flex-col gap-1.5 min-w-max">
-          <div className="flex items-center gap-[3px] pl-7 text-[10px] font-mono-num text-[#86868b]">
+          <div className="flex items-center gap-[3px] pl-7 text-[10px] font-mono-num text-[var(--text-muted)]">
             {weeks.map((_, idx) => (
               <div key={idx} className="w-[11px] shrink-0">
                 {monthLabels[idx] || ""}
@@ -102,7 +102,7 @@ export function Heatmap({ activity = {}, compact = false }) {
           </div>
 
           <div className="flex items-start gap-2">
-            <div className="flex flex-col justify-between h-[95px] text-[10px] font-mono-num text-[#86868b] py-0.5 pr-1">
+            <div className="flex flex-col justify-between h-[95px] text-[10px] font-mono-num text-[var(--text-muted)] py-0.5 pr-1">
               <span>Mon</span>
               <span>Wed</span>
               <span>Fri</span>
