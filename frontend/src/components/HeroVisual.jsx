@@ -79,6 +79,22 @@ export function HeroVisual() {
       {/* Ambient LeetCode-green + subtle indigo glow */}
       <div className="absolute inset-4 rounded-full bg-gradient-to-tr from-[#2cbb5d]/28 via-[#39d353]/16 to-indigo-500/20 blur-3xl pointer-events-none" />
 
+      {/* Slightdrop-style expanding radar pulse rings */}
+      <div
+        aria-hidden="true"
+        className="sd-radar-ring absolute w-[76%] h-[76%] rounded-full border border-[#39d353]/25 pointer-events-none"
+      />
+      <div
+        aria-hidden="true"
+        className="sd-radar-ring absolute w-[76%] h-[76%] rounded-full border border-[#2cbb5d]/20 pointer-events-none"
+        style={{ animationDelay: "-2s" }}
+      />
+      <div
+        aria-hidden="true"
+        className="sd-radar-ring absolute w-[76%] h-[76%] rounded-full border border-[#39d353]/18 pointer-events-none"
+        style={{ animationDelay: "-4s" }}
+      />
+
       {/* Rotating orbital rings */}
       <motion.div
         animate={{ rotate: 360 }}

@@ -1,4 +1,5 @@
 import { getSupabaseClient } from "./supabase.js";
+import { sanitizeSlug } from "../utils/share.js";
 
 export async function ensureUserProfile(user) {
   const supabase = getSupabaseClient();
@@ -31,7 +32,11 @@ export async function loadUserWorkspace(userId) {
 
   try {
     const [profileRes, handlesRes] = await Promise.all([
-      supabase.from("profiles").select("daily_goal, full_name, avatar_url").eq("id", userId).maybeSingle(),
+      supabase
+        .from("profiles")
+        .select("daily_goal, full_name, avatar_url, bio, share_slug, is_public")
+        .eq("id", userId)
+        .maybeSingle(),
       supabase
         .from("platform_handles")
         .select("leetcode, codechef, codeforces, gfg, github")
@@ -42,6 +47,9 @@ export async function loadUserWorkspace(userId) {
     return {
       dailyGoal: profileRes.data?.daily_goal || null,
       fullName: profileRes.data?.full_name || null,
+      bio: profileRes.data?.bio || "",
+      shareSlug: profileRes.data?.share_slug || "",
+      isPublic: profileRes.data?.is_public ?? true,
       handles: handlesRes.data || null
     };
   } catch {
@@ -84,6 +92,49 @@ export async function saveUserDailyGoal(userId, dailyGoal) {
     return !error;
   } catch {
     return false;
+  }
+}
+
+export async function saveUserShareSettings(userId, { shareSlug, bio, isPublic }) {
+  const supabase = getSupabaseClient();
+  if (!supabase || !userId) return { ok: false, error: "Supabase is not connected." };
+
+  const cleanSlug = sanitizeSlug(shareSlug);
+  try {
+    const { error } = await supabase
+      .from("profiles")
+      .update({
+        share_slug: cleanSlug || null,
+        bio: (bio || "").trim().slice(0, 160),
+        is_public: Boolean(isPublic),
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", userId);
+    if (error) {
+      return {
+        ok: false,
+        error: error.code === "23505" ? "That custom slug is already taken." : error.message
+      };
+    }
+    return { ok: true, shareSlug: cleanSlug };
+  } catch (err) {
+    return { ok: false, error: err.message || "Unable to save share settings." };
+  }
+}
+
+export async function loadPublicProfileBySlug(slug) {
+  const supabase = getSupabaseClient();
+  if (!supabase || !slug) return { ok: false, error: "Supabase not configured" };
+
+  try {
+    const { data, error } = await supabase.rpc("get_public_profile", {
+      p_slug: sanitizeSlug(slug)
+    });
+    if (error) return { ok: false, error: error.message };
+    if (!data) return { ok: false, notFound: true, error: "Public profile not found or private." };
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err.message || "Failed to load profile." };
   }
 }
 

@@ -238,6 +238,47 @@ html.dark .lc-gradient-text {
   left: 145%;
 }
 
+/* Slightdrop-inspired editorial serif italic accent & radar pulse */
+.font-serif-italic {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+@keyframes sd-orbit-pulse {
+  0% {
+    transform: scale(0.72);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+
+.sd-radar-ring {
+  animation: sd-orbit-pulse 6s ease-out infinite;
+}
+
+.sd-tactile {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.sd-tactile:hover {
+  transform: translateY(-2px);
+}
+
+.sd-tactile:active {
+  transform: scale(0.96);
+}
+
 .rc-kbd {
   display: inline-flex;
   align-items: center;

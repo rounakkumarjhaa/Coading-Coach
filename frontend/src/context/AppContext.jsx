@@ -11,8 +11,10 @@ import {
   loadUserWorkspace,
   savePlatformSnapshot,
   saveUserDailyGoal,
-  saveUserHandles
+  saveUserHandles,
+  saveUserShareSettings
 } from "../services/database.js";
+import { buildPortableShareUrl, buildSupabaseShareUrl, sanitizeSlug } from "../utils/share.js";
 import {
   mergeActivityMaps,
   computeActivityStats,
@@ -29,6 +31,7 @@ const GUEST_STORAGE_KEY = "codetrack_guest_user";
 const GOAL_STORAGE_KEY = "codetrack_daily_goal";
 const CACHE_STORAGE_KEY = "codingcoach_platform_cache";
 const THEME_STORAGE_KEY = "codingcoach_theme";
+const SHARE_META_STORAGE_KEY = "codingcoach_share_meta";
 
 const INITIAL_HANDLES = {
   leetcode: "",
@@ -60,6 +63,9 @@ export function AppProvider({ children }) {
   const [route, setRoute] = useState(() => {
     const hash = window.location.hash;
     const hasGuest = Boolean(localStorage.getItem(GUEST_STORAGE_KEY));
+    if (hash.startsWith("#/share") || hash.startsWith("#/u/")) {
+      return "public";
+    }
     if (hash.startsWith("#/signin")) {
       return "signin";
     }
@@ -134,6 +140,14 @@ export function AppProvider({ children }) {
     return [1, 2, 3, 5].includes(val) ? val : 2;
   });
 
+  const [shareMeta, setShareMeta] = useState(() => {
+    try {
+      const saved = localStorage.getItem(SHARE_META_STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return { shareSlug: "", bio: "", isPublic: true, displayName: "" };
+  });
+
   const [theme, setTheme] = useState(() => {
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY);
@@ -187,6 +201,12 @@ export function AppProvider({ children }) {
     localStorage.setItem(GOAL_STORAGE_KEY, String(dailyGoal));
   }, [dailyGoal]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(SHARE_META_STORAGE_KEY, JSON.stringify(shareMeta));
+    } catch {}
+  }, [shareMeta]);
+
   // Hydrate profile + handles from Supabase when user signs in
   const hydrateFromDatabase = useCallback(async (mappedUser) => {
     if (!mappedUser?.id) return;
@@ -196,6 +216,13 @@ export function AppProvider({ children }) {
     if (workspace.dailyGoal && [1, 2, 3, 5].includes(workspace.dailyGoal)) {
       setDailyGoalState(workspace.dailyGoal);
     }
+    setShareMeta((prev) => ({
+      ...prev,
+      shareSlug: workspace.shareSlug || prev.shareSlug,
+      bio: workspace.bio ?? prev.bio,
+      isPublic: workspace.isPublic ?? prev.isPublic,
+      displayName: workspace.fullName || prev.displayName
+    }));
     if (workspace.handles) {
       const hasRemote = Object.values(workspace.handles).some(Boolean);
       if (hasRemote) {
@@ -302,7 +329,9 @@ export function AppProvider({ children }) {
   // Sync hash routing
   useEffect(() => {
     const onHash = () => {
-      if (window.location.hash.startsWith("#/signin")) {
+      if (window.location.hash.startsWith("#/share") || window.location.hash.startsWith("#/u/")) {
+        setRoute("public");
+      } else if (window.location.hash.startsWith("#/signin")) {
         setRoute("signin");
       } else if (window.location.hash.startsWith("#/dashboard")) {
         setRoute("dashboard");
@@ -348,6 +377,28 @@ export function AppProvider({ children }) {
       }
     },
     [currentUser]
+  );
+
+  const updateShareSettings = useCallback(
+    async ({ shareSlug, bio, isPublic, displayName }) => {
+      const cleanSlug = sanitizeSlug(shareSlug);
+      setShareMeta((prev) => ({
+        ...prev,
+        shareSlug: cleanSlug,
+        bio: bio ?? prev.bio,
+        isPublic: isPublic ?? prev.isPublic,
+        displayName: displayName ?? prev.displayName
+      }));
+      if (currentUser?.id && currentUser?.provider !== "guest" && supabase) {
+        return saveUserShareSettings(currentUser.id, {
+          shareSlug: cleanSlug,
+          bio: bio ?? "",
+          isPublic: isPublic ?? true
+        });
+      }
+      return { ok: true, localOnly: true, shareSlug: cleanSlug };
+    },
+    [currentUser, supabase]
   );
 
   const requireSupabase = () => {
@@ -800,9 +851,24 @@ export function AppProvider({ children }) {
     loadContests,
     dailyGoal,
     setDailyGoal,
+    shareMeta,
+    updateShareSettings,
     theme,
     toggleTheme,
-    analytics
+    analytics,
+    buildShareLinks: () => ({
+      portableUrl: buildPortableShareUrl({
+        name: shareMeta.displayName || currentUser?.name || "Developer",
+        bio: shareMeta.bio || "",
+        handles,
+        platformsData,
+        statsSummary: analytics.statsSummary
+      }),
+      supabaseUrl:
+        supabaseConfig.configured && shareMeta.shareSlug && currentUser?.provider !== "guest"
+          ? buildSupabaseShareUrl(shareMeta.shareSlug)
+          : ""
+    })
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

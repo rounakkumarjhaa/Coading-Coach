@@ -104,17 +104,17 @@ export function DashboardLayout() {
             <button
               type="button"
               onClick={() => setShareModalOpen(true)}
-              className="pro-btn-secondary px-3.5 py-2 text-xs"
+              className="sd-tactile inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#2cbb5d]/15 hover:bg-[#2cbb5d]/25 border border-[#2cbb5d]/30 text-xs font-semibold text-[#1a7f37] dark:text-[#39d353] cursor-pointer"
             >
               <Share2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Share</span>
+              <span className="hidden sm:inline">Share Link</span>
             </button>
 
             <button
               type="button"
               disabled={isSyncing}
               onClick={() => syncAllPlatforms()}
-              className="pro-btn-primary px-4 py-2 text-xs"
+              className="sd-tactile inline-flex items-center gap-1.5 rounded-full bg-[#2cbb5d] hover:bg-[#39d353] text-[#050a07] font-bold px-4 py-2 text-xs shadow-[0_6px_18px_-6px_rgba(44,187,93,0.55)] disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}`} />
               <span>{isSyncing ? "Syncing..." : "Sync All"}</span>
@@ -135,7 +135,7 @@ export function DashboardLayout() {
                   syncBanner.type === "error"
                     ? "bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-200"
                     : syncBanner.type === "success"
-                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-200"
+                    ? "bg-[#2cbb5d]/10 border-[#2cbb5d]/30 text-[#1a7f37] dark:text-[#39d353]"
                     : "bg-sky-500/10 border-sky-500/30 text-sky-700 dark:text-sky-200"
                 }`}
               >
@@ -175,6 +175,17 @@ export function DashboardLayout() {
           </AnimatePresence>
         </main>
       </div>
+
+      {/* Corner Floating Quick-Share Link Button */}
+      <button
+        type="button"
+        onClick={() => setShareModalOpen(true)}
+        aria-label="Share your public progress link"
+        className="sd-tactile fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0b1411]/92 backdrop-blur-xl border border-[#2cbb5d]/45 text-white text-xs font-bold shadow-[0_14px_36px_-10px_rgba(0,0,0,0.6),0_0_20px_-6px_rgba(44,187,93,0.45)] cursor-pointer"
+      >
+        <Share2 className="w-3.5 h-3.5 text-[#39d353]" />
+        <span>Share Link</span>
+      </button>
     </div>
   );
 }

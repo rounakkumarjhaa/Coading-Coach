@@ -29,6 +29,7 @@ export function SignInPage() {
     authNotice,
     setAuthNotice,
     authLoading,
+    reconfigureSupabase,
     theme,
     toggleTheme
   } = useApp();
@@ -37,6 +38,25 @@ export function SignInPage() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showSbSetup, setShowSbSetup] = useState(false);
+  const [sbUrl, setSbUrl] = useState(supabaseConfig.url || "");
+  const [sbKey, setSbKey] = useState(supabaseConfig.anonKey || "");
+  const [sbMsg, setSbMsg] = useState(null);
+
+  const handleSaveSupabase = (e) => {
+    e.preventDefault();
+    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(sbUrl.trim())) {
+      setSbMsg({ type: "error", text: "Enter a valid URL like https://your-project.supabase.co" });
+      return;
+    }
+    if (sbKey.trim().length < 20) {
+      setSbMsg({ type: "error", text: "Enter your Supabase anon public key." });
+      return;
+    }
+    reconfigureSupabase(sbUrl.trim(), sbKey.trim());
+    setSbMsg({ type: "success", text: "Supabase connected! You can now sign up or sign in." });
+    setShowSbSetup(false);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -161,18 +181,60 @@ export function SignInPage() {
           </div>
 
           {!supabaseConfig.configured && (
-            <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-3.5 text-xs space-y-1.5">
-              <div className="flex items-start gap-2">
-                <Info className="w-4 h-4 shrink-0 mt-0.5 text-amber-500" />
-                <div>
-                  <p className="font-semibold text-[var(--text-primary)]">
-                    Supabase not connected yet
-                  </p>
-                  <p className="text-[var(--text-secondary)] mt-0.5">
-                    Add your own Supabase URL &amp; Anon Key in Settings to save accounts to your database — or explore right now as a guest.
-                  </p>
+            <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-3.5 text-xs space-y-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start gap-2">
+                  <Info className="w-4 h-4 shrink-0 mt-0.5 text-amber-500" />
+                  <div>
+                    <p className="font-semibold text-[var(--text-primary)]">
+                      Connect your Supabase project to activate login
+                    </p>
+                    <p className="text-[var(--text-secondary)] mt-0.5">
+                      Run <code className="font-mono-num">supabase/schema.sql</code> in your Supabase SQL Editor, then paste your URL &amp; Anon Key below.
+                    </p>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setShowSbSetup((s) => !s)}
+                  className="text-[11px] font-bold text-[#1a7f37] dark:text-[#39d353] hover:underline shrink-0 cursor-pointer"
+                >
+                  {showSbSetup ? "Hide" : "Connect"}
+                </button>
               </div>
+
+              {showSbSetup && (
+                <form onSubmit={handleSaveSupabase} className="space-y-2 pt-1 border-t border-amber-500/20">
+                  <input
+                    type="url"
+                    required
+                    value={sbUrl}
+                    onChange={(e) => setSbUrl(e.target.value)}
+                    placeholder="https://your-project-ref.supabase.co"
+                    className="pro-input px-3 py-2 text-xs"
+                  />
+                  <input
+                    type="password"
+                    required
+                    value={sbKey}
+                    onChange={(e) => setSbKey(e.target.value)}
+                    placeholder="Supabase anon public key (eyJhbGciOi...)"
+                    className="pro-input px-3 py-2 text-xs"
+                  />
+                  <button
+                    type="submit"
+                    className="sd-tactile w-full py-2 rounded-full bg-[#2cbb5d] hover:bg-[#39d353] text-[#050a07] font-bold text-xs cursor-pointer"
+                  >
+                    Save &amp; Enable Supabase Auth
+                  </button>
+                </form>
+              )}
+
+              {sbMsg && (
+                <p className={sbMsg.type === "error" ? "text-rose-500 font-medium" : "text-[#1a7f37] dark:text-[#39d353] font-medium"}>
+                  {sbMsg.text}
+                </p>
+              )}
             </div>
           )}
 
