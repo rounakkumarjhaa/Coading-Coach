@@ -1,6 +1,7 @@
 import React from "react";
 import { AppProvider, useApp } from "./context/AppContext.jsx";
 import { LandingPage } from "./pages/LandingPage.jsx";
+import { SignInPage } from "./pages/SignInPage.jsx";
 import { DashboardLayout } from "./pages/DashboardLayout.jsx";
 import { AuthModal } from "./components/AuthModal.jsx";
 import { ShareModal } from "./components/ShareModal.jsx";
@@ -11,7 +12,13 @@ function RootRouter() {
 
   return (
     <>
-      {route === "dashboard" ? <DashboardLayout /> : <LandingPage />}
+      {route === "dashboard" ? (
+        <DashboardLayout />
+      ) : route === "signin" ? (
+        <SignInPage />
+      ) : (
+        <LandingPage />
+      )}
       <AuthModal />
       <ShareModal />
       <CommandPalette />

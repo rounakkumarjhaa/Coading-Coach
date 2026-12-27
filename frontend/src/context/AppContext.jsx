@@ -60,6 +60,9 @@ export function AppProvider({ children }) {
   const [route, setRoute] = useState(() => {
     const hash = window.location.hash;
     const hasGuest = Boolean(localStorage.getItem(GUEST_STORAGE_KEY));
+    if (hash.startsWith("#/signin")) {
+      return "signin";
+    }
     if (hash.startsWith("#/dashboard") || (hasGuest && hash !== "#/")) {
       return "dashboard";
     }
@@ -299,7 +302,9 @@ export function AppProvider({ children }) {
   // Sync hash routing
   useEffect(() => {
     const onHash = () => {
-      if (window.location.hash.startsWith("#/dashboard")) {
+      if (window.location.hash.startsWith("#/signin")) {
+        setRoute("signin");
+      } else if (window.location.hash.startsWith("#/dashboard")) {
         setRoute("dashboard");
       } else if (window.location.hash === "#/" || window.location.hash === "") {
         setRoute("landing");
@@ -310,7 +315,10 @@ export function AppProvider({ children }) {
   }, []);
 
   const navigateTo = useCallback((nextRoute, tab) => {
-    if (nextRoute === "dashboard") {
+    if (nextRoute === "signin") {
+      window.location.hash = "#/signin";
+      setRoute("signin");
+    } else if (nextRoute === "dashboard") {
       window.location.hash = "#/dashboard";
       setRoute("dashboard");
       if (tab) setActiveTab(tab);
